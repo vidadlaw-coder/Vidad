@@ -197,8 +197,8 @@ fun VidadApp() {
                             AnimatedContent(
                                 targetState = selectedLaw?.title ?: screen,
                                 transitionSpec = {
-                                    (fadeIn(animationSpec = androidx.compose.animation.core.tween(150)) + scaleIn(initialScale = 0.975f, animationSpec = androidx.compose.animation.core.tween(150)))
-                                        .togetherWith(fadeOut(animationSpec = androidx.compose.animation.core.tween(120)) + scaleOut(targetScale = 1.015f, animationSpec = androidx.compose.animation.core.tween(120)))
+                                    (fadeIn(animationSpec = androidx.compose.animation.core.tween(130)) + slideInHorizontally(animationSpec = androidx.compose.animation.core.spring(dampingRatio = .86f, stiffness = 520f), initialOffsetX = { it / 14 }) + scaleIn(initialScale = .965f, animationSpec = androidx.compose.animation.core.spring(dampingRatio = .82f, stiffness = 520f)))
+                                        .togetherWith(fadeOut(animationSpec = androidx.compose.animation.core.tween(100)) + slideOutHorizontally(animationSpec = androidx.compose.animation.core.tween(110), targetOffsetX = { -it / 18 }) + scaleOut(targetScale = 1.012f, animationSpec = androidx.compose.animation.core.tween(110)))
                                 },
                                 label = "vidad_screen_transition"
                             ) {
@@ -272,7 +272,6 @@ private fun VidadDrawer(darkMode: Boolean, onNavigate: (String) -> Unit) {
             Spacer(Modifier.width(12.dp))
             Column(horizontalAlignment = Alignment.End) {
                 Text("ویداد", fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
-                Text("دسترسی تخصصی به دانش حقوقی", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
@@ -645,9 +644,9 @@ private fun HomeScreen(
                 AnimatedContent(
                     targetState = darkMode,
                     transitionSpec = {
-                        (fadeIn(animationSpec = androidx.compose.animation.core.tween(180)) +
-                            scaleIn(initialScale = 0.65f, animationSpec = androidx.compose.animation.core.tween(260)))
-                            .togetherWith(fadeOut(animationSpec = androidx.compose.animation.core.tween(140)))
+                        (fadeIn(animationSpec = androidx.compose.animation.core.tween(120)) +
+                            scaleIn(initialScale = 0.72f, animationSpec = androidx.compose.animation.core.spring(dampingRatio = .58f, stiffness = 760f)))
+                            .togetherWith(fadeOut(animationSpec = androidx.compose.animation.core.tween(90)))
                     },
                     label = "theme_toggle_icon"
                 ) { isDark ->
@@ -660,12 +659,20 @@ private fun HomeScreen(
                 }
             }
             Spacer(Modifier.weight(1f))
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Spacer(Modifier.weight(1f))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 Text("ویداد", color = MaterialTheme.colorScheme.onSurface, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                Text("دانش حقوقی، دسترسی روشن", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                Box(
+                    Modifier.size(42.dp).background(
+                        Brush.linearGradient(listOf(Forest.copy(alpha = .16f), Gold.copy(alpha = .12f))),
+                        RoundedCornerShape(14.dp)
+                    ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Default.AccountBalance, contentDescription = "لوگوی ویداد", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(27.dp))
+                }
             }
             Spacer(Modifier.weight(1f))
-            Spacer(Modifier.width(48.dp))
         }
         LazyColumn(
             modifier = Modifier.weight(1f),
@@ -802,8 +809,9 @@ private fun NeumorphicHomeTile(tile: HomeTileData, darkMode: Boolean, onClick: (
     val bottomShade = if (darkMode) Color(0xFF151D15) else Color(0xFFD5DED0)
     val pressed = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val isPressed by pressed.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (isPressed) 0.975f else 1f, label = "tile_press_scale")
-    val elevation by animateDpAsState(if (isPressed) 2.dp else 7.dp, label = "tile_elevation")
+    val scale by animateFloatAsState(if (isPressed) 0.955f else 1f, animationSpec = androidx.compose.animation.core.spring(dampingRatio = .58f, stiffness = 700f), label = "tile_press_scale")
+    val elevation by animateDpAsState(if (isPressed) 1.dp else 7.dp, animationSpec = androidx.compose.animation.core.spring(dampingRatio = .72f, stiffness = 650f), label = "tile_elevation")
+    val tilt by animateFloatAsState(if (isPressed) -1.2f else 0f, animationSpec = androidx.compose.animation.core.spring(dampingRatio = .62f, stiffness = 800f), label = "tile_press_tilt")
 
     Card(
         onClick = onClick,
@@ -811,7 +819,7 @@ private fun NeumorphicHomeTile(tile: HomeTileData, darkMode: Boolean, onClick: (
         modifier = Modifier
             .fillMaxWidth()
             .height(136.dp)
-            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .graphicsLayer { scaleX = scale; scaleY = scale; rotationZ = tilt }
             .shadow(elevation, RoundedCornerShape(22.dp), clip = false),
         shape = RoundedCornerShape(22.dp),
         border = androidx.compose.foundation.BorderStroke(
