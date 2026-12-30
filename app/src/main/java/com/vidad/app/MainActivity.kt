@@ -275,7 +275,7 @@ private fun VidadDrawer(darkMode: Boolean, onNavigate: (String) -> Unit) {
             )
         }
         Spacer(Modifier.weight(1f))
-        Text(if (darkMode) "حالت شب فعال است" else "حالت روز فعال است", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(10.dp))
+        Text(if (darkMode) "حالت شب فعال است" else "حالت روز فعال است", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(10.dp))
     }
 }
 
@@ -293,7 +293,7 @@ private fun MainNavigationBar(current: String, onSelect: (String) -> Unit) {
                 selected = current == route || (current == "saved" && route == "bank"),
                 onClick = { onSelect(route) },
                 icon = { Icon(icon, contentDescription = label) },
-                label = { Text(label, fontSize = 10.sp, fontWeight = FontWeight.Medium) },
+                label = { Text(label, fontSize = 11.sp, fontWeight = FontWeight.SemiBold) },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = Forest,
                     selectedTextColor = Forest,
@@ -349,7 +349,7 @@ private fun ModuleScreen(screen: String, onBack: () -> Unit) {
             IconButton(onClick = onBack) { Icon(Icons.Default.ArrowForward, "بازگشت", tint = Color.White) }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
                 Text(title, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                Text("ویداد | فضای اختصاصی این بخش", color = Color.White.copy(alpha = .7f), fontSize = 10.sp)
+                Text("ویداد | فضای اختصاصی این بخش", color = Color.White.copy(alpha = .7f), fontSize = 11.sp)
             }
             Icon(Icons.Default.FolderOpen, null, tint = Gold, modifier = Modifier.padding(horizontal = 12.dp).size(24.dp))
         }
@@ -384,7 +384,7 @@ private fun ModuleScreen(screen: String, onBack: () -> Unit) {
                         ) {
                             Icon(Icons.Default.ChevronLeft, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.weight(1f))
-                            Text(section, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                            Text(section, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                             Spacer(Modifier.width(12.dp))
                             Icon(Icons.Default.Folder, null, tint = Forest)
                         }
@@ -397,9 +397,9 @@ private fun ModuleScreen(screen: String, onBack: () -> Unit) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
-                    Icon(Icons.Default.Inventory2, null, tint = Muted, modifier = Modifier.size(30.dp))
-                    Text("ساختار این بخش آماده‌سازی شده است", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                    Text("در این مرحله فقط بدنه و مسیرهای دسترسی طراحی می‌شوند؛ محتوا بعداً اضافه خواهد شد.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, textAlign = TextAlign.Center)
+                    Icon(Icons.Default.Inventory2, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(30.dp))
+                    Text("ساختار این بخش آماده‌سازی شده است", color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text("در این مرحله فقط بدنه و مسیرهای دسترسی طراحی می‌شوند؛ محتوا بعداً اضافه خواهد شد.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.Center)
                 }
             }
         }
@@ -440,7 +440,7 @@ private fun HomeScreen(
             Spacer(Modifier.weight(1f))
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Text("ویداد", color = MaterialTheme.colorScheme.onSurface, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                Text("دانش حقوقی، دسترسی روشن", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                Text("دانش حقوقی، دسترسی روشن", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
             }
             Spacer(Modifier.weight(1f))
             IconButton(onClick = onToggleTheme) {
@@ -456,7 +456,7 @@ private fun HomeScreen(
                 Row(Modifier.fillMaxWidth().padding(horizontal = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text("به ویداد خوش آمدی", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                        Text("فضای یکپارچه مطالعه، پژوهش و دسترسی حقوقی", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("فضای یکپارچه مطالعه، پژوهش و دسترسی حقوقی", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Icon(Icons.Default.AutoAwesome, null, tint = Gold, modifier = Modifier.size(25.dp))
                 }
@@ -569,7 +569,7 @@ private fun NeumorphicHomeTile(tile: HomeTileData, darkMode: Boolean, onClick: (
                 Text(
                     tile.title,
                     color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = 10.sp,
+                    fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
                     maxLines = 2,
@@ -595,11 +595,11 @@ private fun MainFeatureCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp, pressedElevation = 1.dp)
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Default.ChevronLeft, null, tint = Muted)
+            Icon(Icons.Default.ChevronLeft, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.weight(1f))
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(title, color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                Text(subtitle, color = Muted, fontSize = 10.sp)
+                Text(title, color = MaterialTheme.colorScheme.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
             }
             Spacer(Modifier.width(13.dp))
             Box(Modifier.size(45.dp).background(Color(0xFFE8EEE2), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
@@ -622,8 +622,8 @@ private fun HomeTile(title: String, subtitle: String, icon: androidx.compose.ui.
                 Icon(icon, null, tint = Forest, modifier = Modifier.size(22.dp))
             }
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(title, color = Ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                Text(subtitle, color = Muted, fontSize = 9.sp)
+                Text(title, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
             }
         }
     }
@@ -648,7 +648,7 @@ private fun BankScreen(
             IconButton(onClick = onBack) { Icon(Icons.Default.ArrowForward, "بازگشت", tint = Color.White) }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
                 Text("بانک قوانین", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                Text("قوانین بر اساس حوزه حقوقی", color = Color.White.copy(alpha = .7f), fontSize = 10.sp)
+                Text("قوانین بر اساس حوزه حقوقی", color = Color.White.copy(alpha = .7f), fontSize = 11.sp)
             }
             Icon(Icons.Default.MenuBook, null, tint = Gold, modifier = Modifier.padding(horizontal = 12.dp).size(25.dp))
         }
@@ -661,13 +661,13 @@ private fun BankScreen(
             if (category == null && !showSavedOnly) {
                 item { SectionHeading("حوزه‌های حقوقی", "برای مشاهده قوانین، یک حوزه را انتخاب کن") }
                 items(lawCategories) { item -> CategoryCard(item, laws.count { law -> law.category == item.title }) { onCategory(item.title) } }
-                item { Text("فهرست قوانین موجود در این نسخه: " + laws.size + " عنوان", color = Muted, fontSize = 10.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
+                item { Text("فهرست قوانین موجود در این نسخه: " + laws.size + " عنوان", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
             } else {
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(visible.size.toString() + " عنوان", color = Muted, fontSize = 11.sp)
+                        Text(visible.size.toString() + " عنوان", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                         Spacer(Modifier.weight(1f))
-                        Text(if (showSavedOnly) "نشان‌شده‌های من" else category.orEmpty(), color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        Text(if (showSavedOnly) "نشان‌شده‌های من" else category.orEmpty(), color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     }
                 }
                 item {
@@ -693,13 +693,13 @@ private fun CategoryCard(item: LawCategory, count: Int, onClick: () -> Unit) {
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp, pressedElevation = 1.dp)
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Default.ChevronLeft, null, tint = Muted, modifier = Modifier.size(19.dp))
+            Icon(Icons.Default.ChevronLeft, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(19.dp))
             Spacer(Modifier.width(8.dp))
-            Text(if (count > 0) count.toString() + " قانون" else "در حال تکمیل", color = Muted, fontSize = 9.sp)
+            Text(if (count > 0) count.toString() + " قانون" else "در حال تکمیل", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
             Spacer(Modifier.weight(1f))
             Column(Modifier.weight(3f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(item.title, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Text(item.subtitle, color = Muted, fontSize = 10.sp)
+                Text(item.title, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(item.subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
             }
             Spacer(Modifier.width(12.dp))
             Box(Modifier.size(43.dp).background(Color(0xFFE8EEE2), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
@@ -714,7 +714,7 @@ private fun TopHeader() {
     Row(Modifier.fillMaxWidth().background(ForestDark).padding(horizontal = 20.dp, vertical = 17.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text("ویداد", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
-            Text("دانش حقوقی، دسترسی روشن", color = Color.White.copy(alpha = .72f), fontSize = 10.sp)
+            Text("دانش حقوقی، دسترسی روشن", color = Color.White.copy(alpha = .72f), fontSize = 11.sp)
         }
         Box(Modifier.size(42.dp).background(Color.White.copy(alpha = .10f), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
             Icon(Icons.Default.AccountBalance, contentDescription = "نشان ویداد", tint = Gold, modifier = Modifier.size(24.dp))
@@ -740,8 +740,8 @@ private fun SearchBox(value: String, onChange: (String) -> Unit) {
 @Composable
 private fun SectionHeading(title: String, subtitle: String) {
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Text(title, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Ink)
-        Text(subtitle, fontSize = 11.sp, color = Muted, fontWeight = FontWeight.Medium)
+        Text(title, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+        Text(subtitle, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -759,12 +759,12 @@ private fun LawCard(law: Law, isSaved: Boolean, onOpen: () -> Unit, onSave: () -
             }
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text(law.title, color = Ink, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
-                Text(law.description, color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Normal, textAlign = TextAlign.End)
+                Text(law.title, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
+                Text(law.description, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.End)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(law.tag, color = Forest, fontSize = 9.sp, fontWeight = FontWeight.Medium)
+                    Text(law.tag, color = Forest, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                     Box(Modifier.size(3.dp).background(Gold, CircleShape))
-                    Text(law.category, color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Normal)
+                    Text(law.category, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
             Spacer(Modifier.width(12.dp))
@@ -778,9 +778,9 @@ private fun LawCard(law: Law, isSaved: Boolean, onOpen: () -> Unit, onSave: () -
 @Composable
 private fun EmptyState() {
     Column(Modifier.fillMaxWidth().padding(vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Icon(Icons.Default.SearchOff, null, tint = Muted, modifier = Modifier.size(34.dp))
-        Text("موردی پیدا نشد", color = Ink, fontWeight = FontWeight.Medium)
-        Text("عبارت جست‌وجو یا دسته‌بندی را تغییر بده.", color = Muted, fontSize = 11.sp)
+        Icon(Icons.Default.SearchOff, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(34.dp))
+        Text("موردی پیدا نشد", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
+        Text("عبارت جست‌وجو یا دسته‌بندی را تغییر بده.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
     }
 }
 
@@ -796,23 +796,23 @@ private fun LawDetail(law: Law, isSaved: Boolean, onBack: () -> Unit, onSave: ()
             Box(Modifier.size(54.dp).background(Color(0xFFE8EEE2), RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
                 Icon(Icons.Default.Gavel, null, tint = Forest, modifier = Modifier.size(27.dp))
             }
-            Text(law.title, color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
-            Text(law.description, color = Muted, fontSize = 13.sp, fontWeight = FontWeight.Normal, textAlign = TextAlign.End)
+            Text(law.title, color = MaterialTheme.colorScheme.onSurface, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
+            Text(law.description, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.End)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AssistChip(onClick = {}, label = { Text(law.tag, fontSize = 10.sp) })
-                AssistChip(onClick = {}, label = { Text(law.category, fontSize = 10.sp) })
+                AssistChip(onClick = {}, label = { Text(law.tag, fontSize = 11.sp) })
+                AssistChip(onClick = {}, label = { Text(law.category, fontSize = 11.sp) })
             }
             HorizontalDivider(color = Line)
             Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFF9FBF7)), shape = RoundedCornerShape(18.dp), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
                 Column(Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Text("وضعیت متن قانون", color = Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    Text("این نسخه، فهرست و دسته‌بندی قوانین را در اختیار می‌گذارد. متن کامل و تنقیح‌شده این قانون هنوز به بانک داده اپ اضافه نشده و برای جلوگیری از نمایش متن ناقص یا نادرست، در این صفحه درج نشده است.", color = Muted, fontSize = 12.sp, fontWeight = FontWeight.Normal, lineHeight = 21.sp, textAlign = TextAlign.End)
+                    Text("وضعیت متن قانون", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text("این نسخه، فهرست و دسته‌بندی قوانین را در اختیار می‌گذارد. متن کامل و تنقیح‌شده این قانون هنوز به بانک داده اپ اضافه نشده و برای جلوگیری از نمایش متن ناقص یا نادرست، در این صفحه درج نشده است.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 21.sp, textAlign = TextAlign.End)
                 }
             }
             OutlinedButton(onClick = onSave, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
                 Icon(if (isSaved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, null)
                 Spacer(Modifier.width(8.dp))
-                Text(if (isSaved) "حذف از نشان‌شده‌ها" else "نشان‌کردن قانون", fontWeight = FontWeight.Medium)
+                Text(if (isSaved) "حذف از نشان‌شده‌ها" else "نشان‌کردن قانون", fontWeight = FontWeight.SemiBold)
             }
         }
     }
