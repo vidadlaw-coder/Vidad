@@ -19,6 +19,7 @@ import androidx.compose.animation.togetherWith
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
@@ -46,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -779,15 +781,11 @@ private fun HomeScreen(
             Spacer(Modifier.weight(1f))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 Text("ویداد", color = MaterialTheme.colorScheme.onSurface, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                Box(
-                    Modifier.size(42.dp).background(
-                        Brush.linearGradient(listOf(Forest.copy(alpha = .16f), Gold.copy(alpha = .12f))),
-                        RoundedCornerShape(14.dp)
-                    ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.Default.AccountBalance, contentDescription = "لوگوی ویداد", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(27.dp))
-                }
+                Image(
+                    painter = painterResource(id = R.drawable.vidad_app_icon),
+                    contentDescription = "نشان ویداد",
+                    modifier = Modifier.size(46.dp)
+                )
             }
             Spacer(Modifier.weight(1f))
         }
@@ -796,6 +794,33 @@ private fun HomeScreen(
             contentPadding = PaddingValues(start = 13.dp, end = 13.dp, top = 10.dp, bottom = 18.dp),
             verticalArrangement = Arrangement.spacedBy(13.dp)
         ) {
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth()
+                        .background(
+                            Brush.linearGradient(listOf(ForestDark, Forest, Color(0xFF355B25))),
+                            RoundedCornerShape(24.dp)
+                        )
+                        .padding(horizontal = 17.dp, vertical = 17.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.vidad_app_icon),
+                        contentDescription = "نشان رسمی ویداد",
+                        modifier = Modifier.size(92.dp)
+                    )
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        horizontalAlignment = Alignment.End,
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Text("ویداد", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("پایگاه تخصصی حقوق عمومی ایران", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
+                        Text("دانش حقوقی، فراتر از متن قانون", color = Color.White.copy(alpha = .84f), fontSize = 11.sp, textAlign = TextAlign.End)
+                    }
+                }
+            }
             item {
                 androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
                     columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(3),
