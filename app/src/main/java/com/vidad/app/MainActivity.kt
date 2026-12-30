@@ -1,6 +1,14 @@
 package com.vidad.app
 
 import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -14,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -93,6 +102,28 @@ fun VidadApp() {
     var darkMode by remember { mutableStateOf(preferences.getBoolean("dark_mode", false)) }
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    var lastBackPress by remember { mutableLongStateOf(0L) }
+
+    BackHandler {
+        when {
+            selectedLaw != null -> selectedLaw = null
+            drawerState.isOpen -> scope.launch { drawerState.close() }
+            screen != "home" -> {
+                screen = "home"
+                category = null
+                query = ""
+            }
+            else -> {
+                val now = System.currentTimeMillis()
+                if (now - lastBackPress < 2000L) {
+                    (context as? android.app.Activity)?.finish()
+                } else {
+                    lastBackPress = now
+                    Toast.makeText(context, "برای خروج، دوباره دکمه بازگشت را بزن", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
 
     val background = if (darkMode) Color(0xFF171D17) else Canvas
     val surface = if (darkMode) Color(0xFF222B22) else Color(0xFFF7F9F4)
@@ -143,6 +174,14 @@ fun VidadApp() {
                 Surface(Modifier.fillMaxSize(), color = background) {
                     Column(Modifier.fillMaxSize()) {
                         Box(Modifier.weight(1f).fillMaxWidth()) {
+                            AnimatedContent(
+                                targetState = selectedLaw?.title ?: screen,
+                                transitionSpec = {
+                                    (fadeIn() + slideInHorizontally(initialOffsetX = { it / 7 }))
+                                        .togetherWith(fadeOut() + slideOutHorizontally(targetOffsetX = { -it / 7 }))
+                                },
+                                label = "vidad_screen_transition"
+                            ) {
                             when {
                                 selectedLaw != null -> LawDetail(
                                     selectedLaw!!, selectedLaw!!.title in saved,
@@ -176,6 +215,7 @@ fun VidadApp() {
                                     onBack = { screen = "home"; category = null; query = "" }
                                 )
                                 else -> ModuleScreen(screen = screen, onBack = { screen = "home" })
+                            }
                             }
                         }
                         if (selectedLaw == null) MainNavigationBar(
@@ -427,7 +467,7 @@ private fun HomeScreen(
             item {
                 androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
                     columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(3),
-                    modifier = Modifier.fillMaxWidth().height(if (showAll) 4 * 126.dp + 3 * 10.dp else 2 * 126.dp + 10.dp),
+                    modifier = Modifier.fillMaxWidth().height(if (showAll) 126.dp * 4 + 10.dp * 3 else 126.dp * 2 + 10.dp),
                     userScrollEnabled = false,
                     horizontalArrangement = Arrangement.spacedBy(9.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
