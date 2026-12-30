@@ -110,6 +110,7 @@ fun VidadApp() {
     var screen by remember { mutableStateOf("home") }
     var query by remember { mutableStateOf("") }
     var category by remember { mutableStateOf<String?>(null) }
+    var figureCategory by remember { mutableStateOf<String?>(null) }
     var selectedLaw by remember { mutableStateOf<Law?>(null) }
     var saved by remember { mutableStateOf(setOf<String>()) }
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -144,10 +145,10 @@ fun VidadApp() {
     val surfaceTarget = if (darkMode) Color(0xFF222B22) else Color(0xFFF7F9F4)
     val inkTarget = if (darkMode) Color(0xFFE7EDE3) else Ink
     val mutedTarget = if (darkMode) Color(0xFFA8B2A3) else Muted
-    val background by animateColorAsState(backgroundTarget, animationSpec = androidx.compose.animation.core.tween(420), label = "theme_background")
-    val surface by animateColorAsState(surfaceTarget, animationSpec = androidx.compose.animation.core.tween(420), label = "theme_surface")
-    val ink by animateColorAsState(inkTarget, animationSpec = androidx.compose.animation.core.tween(420), label = "theme_text")
-    val muted by animateColorAsState(mutedTarget, animationSpec = androidx.compose.animation.core.tween(420), label = "theme_muted")
+    val background by animateColorAsState(backgroundTarget, animationSpec = androidx.compose.animation.core.tween(160), label = "theme_background")
+    val surface by animateColorAsState(surfaceTarget, animationSpec = androidx.compose.animation.core.tween(160), label = "theme_surface")
+    val ink by animateColorAsState(inkTarget, animationSpec = androidx.compose.animation.core.tween(160), label = "theme_text")
+    val muted by animateColorAsState(mutedTarget, animationSpec = androidx.compose.animation.core.tween(160), label = "theme_muted")
 
     MaterialTheme(colorScheme = if (darkMode) darkColorScheme(
         primary = Color(0xFF9AB77D), onPrimary = Color(0xFF182313),
@@ -196,8 +197,8 @@ fun VidadApp() {
                             AnimatedContent(
                                 targetState = selectedLaw?.title ?: screen,
                                 transitionSpec = {
-                                    (fadeIn() + scaleIn(initialScale = 0.96f))
-                                        .togetherWith(fadeOut() + scaleOut(targetScale = 1.03f))
+                                    (fadeIn(animationSpec = androidx.compose.animation.core.tween(150)) + scaleIn(initialScale = 0.975f, animationSpec = androidx.compose.animation.core.tween(150)))
+                                        .togetherWith(fadeOut(animationSpec = androidx.compose.animation.core.tween(120)) + scaleOut(targetScale = 1.015f, animationSpec = androidx.compose.animation.core.tween(120)))
                                 },
                                 label = "vidad_screen_transition"
                             ) {
@@ -223,7 +224,8 @@ fun VidadApp() {
                                 )
                                 screen == "websites" -> WebsiteDirectoryScreen()
                                 screen == "profile" -> ProfileScreen(onNavigate = { screen = it })
-                                screen == "legal_figures" -> ModuleScreen(screen = "legal_figures", onBack = { screen = "home" })
+                                screen == "legal_figures" -> ModuleScreen(screen = "legal_figures", onBack = { screen = "home"; figureCategory = null }, onFigureCategory = { figureCategory = it; screen = "legal_figures_select" })
+                                screen == "legal_figures_select" -> LegalFiguresSelectionScreen(category = figureCategory.orEmpty(), onBack = { screen = "legal_figures"; figureCategory = null })
                                 screen == "bank" || screen == "saved" -> BankScreen(
                                     query = query,
                                     onQuery = { query = it },
@@ -338,7 +340,7 @@ private fun MainNavigationBar(current: String, darkMode: Boolean, onSelect: (Str
     ) {
         val segment = maxWidth / 3
         val targetX = segment * (2 - selectedIndex) + (segment - 52.dp) / 2
-        val animatedX by animateDpAsState(targetX, animationSpec = androidx.compose.animation.core.spring(dampingRatio = .72f, stiffness = 360f), label = "glass_nav_indicator")
+        val animatedX by animateDpAsState(targetX, animationSpec = androidx.compose.animation.core.spring(dampingRatio = .78f, stiffness = 900f), label = "glass_nav_indicator")
         Box(
             Modifier.offset(x = animatedX, y = 9.dp).size(52.dp)
                 .background(indicatorColor, CircleShape)
@@ -348,7 +350,7 @@ private fun MainNavigationBar(current: String, darkMode: Boolean, onSelect: (Str
                 val selected = selectedIndex == index
                 val iconTint by animateColorAsState(
                     if (selected) (if (darkMode) ForestDark else Color.White) else (if (darkMode) Color.White.copy(alpha = .78f) else Forest.copy(alpha = .78f)),
-                    animationSpec = androidx.compose.animation.core.tween(240), label = "nav_icon_tint"
+                    animationSpec = androidx.compose.animation.core.tween(110), label = "nav_icon_tint"
                 )
                 Box(Modifier.weight(1f).fillMaxHeight().clickable { onSelect(route) }, contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -426,11 +428,11 @@ private fun ProfileScreen(onNavigate: (String) -> Unit) {
                 pair.forEach { (route, label, icon) ->
                     Card(onClick = { onNavigate(route) }, modifier = Modifier.weight(1f).height(112.dp), shape = RoundedCornerShape(19.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
                         Column(Modifier.fillMaxSize().padding(9.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                            Box(Modifier.size(43.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = .10f), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-                                Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+                            Box(Modifier.size(51.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = .10f), RoundedCornerShape(15.dp)), contentAlignment = Alignment.Center) {
+                                Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
                             }
                             Spacer(Modifier.height(7.dp))
-                            Text(label, color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                            Text(label, color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
                         }
                     }
                 }
@@ -441,7 +443,7 @@ private fun ProfileScreen(onNavigate: (String) -> Unit) {
 }
 
 @Composable
-private fun ModuleScreen(screen: String, onBack: () -> Unit) {
+private fun ModuleScreen(screen: String, onBack: () -> Unit, onFigureCategory: (String) -> Unit = {}) {
     val title = when (screen) {
         "notes" -> "جزوات"
         "library" -> "کتابخانه"
@@ -475,8 +477,12 @@ private fun ModuleScreen(screen: String, onBack: () -> Unit) {
         "terminology" -> listOf("جست‌وجوی اصطلاح", "موضوعات تخصصی", "واژگان نشان‌شده")
         "calculators" -> listOf("محاسبه مهریه", "محاسبه دیه", "محاسبه ارث", "خسارت تأخیر تأدیه")
         "lawyer" -> listOf("یادداشت‌ها", "یادآورها", "پرونده‌ها", "موارد ذخیره‌شده")
-        "legal_figures" -> listOf("فقها و حقوقدانان ایرانی", "اندیشمندان حقوق عمومی", "حقوقدانان معاصر")
+        "legal_figures" -> emptyList()
         else -> emptyList()
+    }
+    if (screen == "legal_figures") {
+        LegalFiguresCategoriesScreen(onSelect = onFigureCategory)
+        return
     }
     Column(Modifier.fillMaxSize()) {
         Row(
@@ -539,6 +545,68 @@ private fun ModuleScreen(screen: String, onBack: () -> Unit) {
                     Text("در این مرحله فقط بدنه و مسیرهای دسترسی طراحی می‌شوند؛ محتوا بعداً اضافه خواهد شد.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.Center)
                 }
             }
+        }
+    }
+}
+
+
+@Composable
+private fun LegalFiguresCategoriesScreen(onSelect: (String) -> Unit) {
+    val categories = listOf(
+        Triple("فقها و حقوقدانان ایرانی", "فقها، استادان و چهره‌های اثرگذار", Icons.Default.AccountBalance),
+        Triple("اندیشمندان حقوق عمومی", "نظریه‌پردازان دولت و حقوق عمومی", Icons.Default.Policy),
+        Triple("حقوقدانان معاصر", "چهره‌های برجسته حقوقی معاصر", Icons.Default.Gavel)
+    )
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().background(ForestDark).padding(horizontal = 10.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+            Spacer(Modifier.width(48.dp))
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                Text("مشاهیر حقوقی", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Text("دسته‌بندی چهره‌های اثرگذار حقوق", color = Color.White.copy(alpha = .72f), fontSize = 11.sp)
+            }
+            Icon(Icons.Default.Groups, null, tint = Gold, modifier = Modifier.padding(horizontal = 12.dp).size(25.dp))
+        }
+        androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+            columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(2),
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(13.dp),
+            verticalArrangement = Arrangement.spacedBy(13.dp)
+        ) {
+            items(categories) { (title, subtitle, icon) ->
+                Card(onClick = { onSelect(title) }, modifier = Modifier.fillMaxWidth().aspectRatio(1f), shape = RoundedCornerShape(23.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(defaultElevation = 4.dp, pressedElevation = 1.dp)) {
+                    Column(Modifier.fillMaxSize().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                        Box(Modifier.size(72.dp).background(Brush.linearGradient(listOf(Forest.copy(alpha = .15f), Gold.copy(alpha = .12f))), RoundedCornerShape(22.dp)), contentAlignment = Alignment.Center) {
+                            Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(39.dp))
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        Text(title, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+                        Spacer(Modifier.height(5.dp))
+                        Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, lineHeight = 15.sp)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LegalFiguresSelectionScreen(category: String, onBack: () -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().background(ForestDark).padding(horizontal = 10.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowForward, "بازگشت", tint = Color.White) }
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                Text("انتخاب مشاهیر", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Text(category, color = Color.White.copy(alpha = .72f), fontSize = 11.sp)
+            }
+            Icon(Icons.Default.PersonSearch, null, tint = Gold, modifier = Modifier.padding(horizontal = 12.dp).size(25.dp))
+        }
+        Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Icon(Icons.Default.Groups, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(48.dp))
+            Spacer(Modifier.height(12.dp))
+            Text(category, color = MaterialTheme.colorScheme.onSurface, fontSize = 17.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(8.dp))
+            Text("فهرست مشاهیر این دسته در حال آماده‌سازی است.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, textAlign = TextAlign.Center)
         }
     }
 }
