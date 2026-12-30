@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -426,7 +427,7 @@ private fun HomeScreen(
             item {
                 androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
                     columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(3),
-                    modifier = Modifier.fillMaxWidth().height(if (showAll) 3 * 126.dp + 2 * 10.dp + 126.dp else 2 * 126.dp + 10.dp),
+                    modifier = Modifier.fillMaxWidth().height(if (showAll) 4 * 126.dp + 3 * 10.dp else 2 * 126.dp + 10.dp),
                     userScrollEnabled = false,
                     horizontalArrangement = Arrangement.spacedBy(9.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
