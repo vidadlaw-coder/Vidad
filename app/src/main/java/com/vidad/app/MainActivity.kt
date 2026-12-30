@@ -221,7 +221,9 @@ fun VidadApp() {
                                     onModule = { screen = it },
                                     onWebsites = { screen = "websites" }
                                 )
-                                screen == "websites" -> WebsiteDirectoryScreen()\n                                screen == "profile" -> ProfileScreen(onNavigate = { screen = it })\n                                screen == "legal_figures" -> ModuleScreen(screen = "legal_figures", onBack = { screen = "home" })
+                                screen == "websites" -> WebsiteDirectoryScreen()
+                                screen == "profile" -> ProfileScreen(onNavigate = { screen = it })
+                                screen == "legal_figures" -> ModuleScreen(screen = "legal_figures", onBack = { screen = "home" })
                                 screen == "bank" || screen == "saved" -> BankScreen(
                                     query = query,
                                     onQuery = { query = it },
@@ -239,6 +241,7 @@ fun VidadApp() {
                         }
                         if (selectedLaw == null) MainNavigationBar(
                             current = screen,
+                            darkMode = darkMode,
                             onSelect = { screen = it; category = null; query = "" }
                         )
                     }
@@ -347,8 +350,7 @@ private fun MainNavigationBar(current: String, darkMode: Boolean, onSelect: (Str
                     if (selected) (if (darkMode) ForestDark else Color.White) else (if (darkMode) Color.White.copy(alpha = .78f) else Forest.copy(alpha = .78f)),
                     animationSpec = androidx.compose.animation.core.tween(240), label = "nav_icon_tint"
                 )
-                Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                    androidx.compose.foundation.clickable { onSelect(route) }
+                Box(Modifier.weight(1f).fillMaxHeight().clickable { onSelect(route) }, contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Icon(icon, contentDescription = label, tint = iconTint, modifier = Modifier.size(if (selected) 26.dp else 23.dp))
                         if (route != "home") Text(label, color = if (selected) (if (darkMode) ForestDark else Forest) else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium, maxLines = 1)
@@ -396,8 +398,7 @@ private fun ProfileScreen(onNavigate: (String) -> Unit) {
                     Text(if (firstName.isBlank() && lastName.isBlank()) "نام و نام خانوادگی" else "$firstName $lastName".trim(), color = MaterialTheme.colorScheme.onSurface, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
                     Text(phone.ifBlank { email.ifBlank { "اطلاعات تماس ثبت نشده" } }, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 }
-                androidx.compose.foundation.clickable { photoPicker.launch("image/*") }
-                Box(Modifier.size(76.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = .12f), CircleShape), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(76.dp).clickable { photoPicker.launch("image/*") }.background(MaterialTheme.colorScheme.primary.copy(alpha = .12f), CircleShape), contentAlignment = Alignment.Center) {
                     if (photoUri.isNotBlank()) AsyncImage(model = Uri.parse(photoUri), contentDescription = "تصویر پروفایل", modifier = Modifier.fillMaxSize())
                     else Icon(Icons.Default.AddAPhoto, "انتخاب تصویر پروفایل", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
                 }
@@ -449,7 +450,8 @@ private fun ModuleScreen(screen: String, onBack: () -> Unit) {
         "sessions" -> "نشست‌های قضایی"
         "terminology" -> "ترمینولوژی حقوقی"
         "calculators" -> "محاسبات حقوقی"
-        "lawyer" -> "دستیار وکیل"\n        "legal_figures" -> "مشاهیر حقوقی"
+        "lawyer" -> "دستیار وکیل"
+        "legal_figures" -> "مشاهیر حقوقی"
         else -> "بخش‌های ویداد"
     }
     val description = when (screen) {
@@ -460,7 +462,8 @@ private fun ModuleScreen(screen: String, onBack: () -> Unit) {
         "sessions" -> "نشست‌ها و دیدگاه‌های قضایی"
         "terminology" -> "واژه‌نامه و اصطلاحات تخصصی حقوق"
         "calculators" -> "ابزارهای محاسباتی و کاربردی حقوقی"
-        "lawyer" -> "فضای مدیریت امور و یادداشت‌های حقوقی"\n        "legal_figures" -> "چهره‌های اثرگذار در اندیشه و دانش حقوقی"
+        "lawyer" -> "فضای مدیریت امور و یادداشت‌های حقوقی"
+        "legal_figures" -> "چهره‌های اثرگذار در اندیشه و دانش حقوقی"
         else -> "دسترسی به امکانات تخصصی ویداد"
     }
     val sections = when (screen) {
@@ -471,7 +474,8 @@ private fun ModuleScreen(screen: String, onBack: () -> Unit) {
         "sessions" -> listOf("جست‌وجوی نشست‌ها", "دسته‌بندی موضوعی", "نشست‌های منتخب")
         "terminology" -> listOf("جست‌وجوی اصطلاح", "موضوعات تخصصی", "واژگان نشان‌شده")
         "calculators" -> listOf("محاسبه مهریه", "محاسبه دیه", "محاسبه ارث", "خسارت تأخیر تأدیه")
-        "lawyer" -> listOf("یادداشت‌ها", "یادآورها", "پرونده‌ها", "موارد ذخیره‌شده")\n        "legal_figures" -> listOf("فقها و حقوقدانان ایرانی", "اندیشمندان حقوق عمومی", "حقوقدانان معاصر")
+        "lawyer" -> listOf("یادداشت‌ها", "یادآورها", "پرونده‌ها", "موارد ذخیره‌شده")
+        "legal_figures" -> listOf("فقها و حقوقدانان ایرانی", "اندیشمندان حقوق عمومی", "حقوقدانان معاصر")
         else -> emptyList()
     }
     Column(Modifier.fillMaxSize()) {
