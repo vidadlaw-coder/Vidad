@@ -169,7 +169,10 @@ private val laws = listOf(
  Law("قانون اساسنامه شرکت ملی نفت ایران","اساسنامه‌ها","اساسنامه قانونی شرکت ملی نفت ایران؛ دارای ۸۴ ماده","مصوب ۱۳۹۵/۰۲/۲۱", sourceUrl = "https://lawlex.ir/laws/asasnamh-shrkt-mli-nft", sourceLabel = "لالکس؛ با انتساب متن به مرکز پژوهش‌های مجلس", sourceNote = "متن منتشرشده شامل ۸۴ ماده است. برای استناد نهایی، نسخه و اصلاحات باید با روزنامه رسمی و سامانه ملی قوانین تطبیق داده شود."),
  Law("آیین‌نامه اجرایی قانون انتشار و دسترسی آزاد به اطلاعات","آیین‌نامه‌ها","نحوه اجرای قانون انتشار و دسترسی آزاد به اطلاعات، از جمله تعاریف و تشریفات دسترسی","مصوب ۱۳۹۳", sourceUrl = "https://www.ekhtebar.ir/%D8%A2%DB%8C%DB%8C%D9%86%E2%80%8C%D9%86%D8%A7%D9%85%D9%87-%D8%A7%D8%AC%D8%B1%D8%A7%DB%8C%DB%8C-%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A7%D9%86%D8%AA%D8%B4%D8%A7%D8%B1-%D9%88-%D8%AF%D8%B3%D8%AA%D8%B1%D8%B3/", sourceLabel = "پایگاه خبری اختبار", sourceNote = "نسخه متنی منتشرشده در یک پایگاه حقوقی غیردولتی؛ وضعیت و اصلاحات احتمالی باید با سامانه ملی قوانین و مقررات تطبیق داده شود."),
  Law("درگاه جست‌وجوی مصوبات و تصویب‌نامه‌ها","مصوبات و تصویب‌نامه‌ها","مسیر دسترسی به مخزن ملی قوانین و مقررات برای جست‌وجوی مصوبات و تصویب‌نامه‌های منتشرشده","درگاه مرجع", sourceUrl = "https://qavanin.ir/", sourceLabel = "سامانه ملی قوانین و مقررات کشور", sourceNote = "این مدخل، درگاه جست‌وجوی اسناد است و متن یک تصویب‌نامه منفرد محسوب نمی‌شود."),
- Law("مجموعه بخشنامه‌های سازمان تأمین اجتماعی","بخشنامه‌ها","درگاه تخصصی انتشار و جست‌وجوی بخشنامه‌ها و اسناد مرتبط با تأمین اجتماعی","سامانه رسمی", sourceUrl = "https://law.tamin.ir/", sourceLabel = "سامانه رسمی قوانین و مقررات تأمین اجتماعی", sourceNote = "این منبع آرشیو تخصصی اسناد تأمین اجتماعی است، نه مجموعه تمام بخشنامه‌های دستگاه‌های کشور.")
+ Law("مصوبات یکصد و نود و چهارمین جلسه شورای عالی اداری؛ نقشه راه دولت هوشمند","مصوبات و تصویب‌نامه‌ها","مصوبه شورای عالی اداری درباره راهبردها و تکالیف دستگاه‌های اجرایی برای دولت هوشمند","مصوب ۱۴۰۳/۱۲/۲۲", sourceUrl = "https://hoghogh.ai/circulars/c-a6e40c82", sourceLabel = "پایگاه حقوقی حقوق‌اِی", sourceNote = "متن کامل در یک پایگاه تجمیع‌کننده حقوقی منتشر شده است؛ برای استناد قطعی، نسخه ابلاغی شورای عالی اداری و پیوست‌های مصوبه باید کنترل شود."),
+ Law("تصویب‌نامه تفویض اختیار به استانداران و وزرا","مصوبات و تصویب‌نامه‌ها","تصویب‌نامه هیئت وزیران درباره تفویض برخی اختیارات اجرایی به وزرا، معاونان رئیس‌جمهور و استانداران","مصوب ۱۴۰۴/۰۳/۲۸", sourceUrl = "https://hoghogh.ai/circulars/c-c3e1f325", sourceLabel = "پایگاه حقوقی حقوق‌اِی", sourceNote = "صفحه مرجع، متن تصویب‌نامه و اصلاحات بعدی را گزارش می‌کند؛ برای استناد رسمی باید شماره ابلاغی و نسخه نهایی با مرجع دولتی تطبیق داده شود."),
+ Law("مجموعه بخشنامه‌های سازمان تأمین اجتماعی","بخشنامه‌ها","درگاه تخصصی انتشار و جست‌وجوی بخشنامه‌ها و اسناد مرتبط با تأمین اجتماعی","سامانه رسمی", sourceUrl = "https://law.tamin.ir/", sourceLabel = "سامانه رسمی قوانین و مقررات تأمین اجتماعی", sourceNote = "این منبع آرشیو تخصصی اسناد تأمین اجتماعی است، نه مجموعه تمام بخشنامه‌های دستگاه‌های کشور."),
+ Law("بخشنامه دستمزد مبنای کسر حق بیمه سال ۱۴۰۴","بخشنامه‌ها","ابلاغ سازمان تأمین اجتماعی درباره دستمزد مبنای وصول حق بیمه در سال ۱۴۰۴","مورخ ۱۴۰۴/۰۱/۱۷؛ سند سالانه", sourceUrl = "https://hoghogh.ai/circulars/c-0511cac3", sourceLabel = "پایگاه حقوقی حقوق‌اِی", sourceNote = "این بخشنامه مربوط به سال ۱۴۰۴ است و نباید به‌عنوان نرخ یا ضابطه جاری سال‌های بعد استفاده شود؛ متن و هر اصلاحیه باید از سازمان تأمین اجتماعی بررسی شود.")
 )
 
 class MainActivity : ComponentActivity() {
@@ -1042,7 +1045,7 @@ private fun BankScreen(
         ) {
             item { SearchBox(query, onQuery) }
             if (category == null && !showSavedOnly) {
-                item { SectionHeading("حوزه‌های حقوقی", "برای مشاهده قوانین، یک حوزه را انتخاب کن") }
+                item { SectionHeading("دسته‌بندی‌های بانک", "برای مشاهده قانون یا سند، یک دسته را انتخاب کن") }
                 items(lawCategories) { item -> CategoryCard(item, laws.count { law -> law.category == item.title }) { onCategory(item.title) } }
                 item { Text("فهرست اسناد ثبت‌شده در این نسخه: " + laws.size + " عنوان", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
             } else {
@@ -1169,6 +1172,9 @@ private fun EmptyState() {
 
 @Composable
 private fun LawDetail(law: Law, isSaved: Boolean, onBack: () -> Unit, onSave: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val targetUrl = law.sourceUrl ?: "https://qavanin.ir/"
+    val targetLabel = law.sourceLabel ?: "سامانه ملی قوانین و مقررات؛ جست‌وجوی متن"
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().background(ForestDark).padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.Default.ArrowForward, "بازگشت", tint = Color.White) }
@@ -1190,24 +1196,21 @@ private fun LawDetail(law: Law, isSaved: Boolean, onBack: () -> Unit, onSave: ()
                 Column(Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Text("وضعیت متن و منبع", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Text(
-                        law.sourceNote ?: "متن کامل و تنقیح‌شده این سند هنوز داخل برنامه ذخیره نشده است. برای جلوگیری از نمایش متن ناقص یا نادرست، متن ساختگی در این صفحه درج نمی‌شود.",
+                        law.sourceNote ?: "متن کامل این سند هنوز داخل برنامه ذخیره نشده است. برای جلوگیری از نمایش متن ناقص یا نادرست، متن ساختگی درج نمی‌شود؛ از دکمه زیر برای جست‌وجوی متن در سامانه ملی قوانین استفاده کن.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 21.sp, textAlign = TextAlign.End
                     )
                 }
             }
-            if (law.sourceUrl != null) {
-                val context = androidx.compose.ui.platform.LocalContext.current
-                OutlinedButton(
-                    onClick = {
-                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(law.sourceUrl))) }
-                            .onFailure { Toast.makeText(context, "بازکردن منبع ممکن نشد", Toast.LENGTH_SHORT).show() }
-                    },
-                    modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)
-                ) {
-                    Icon(Icons.Default.OpenInNew, null)
-                    Spacer(Modifier.width(8.dp))
-                    Text("مشاهده منبع: " + (law.sourceLabel ?: "منبع"), fontWeight = FontWeight.SemiBold)
-                }
+            OutlinedButton(
+                onClick = {
+                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(targetUrl))) }
+                        .onFailure { Toast.makeText(context, "بازکردن منبع ممکن نشد", Toast.LENGTH_SHORT).show() }
+                },
+                modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)
+            ) {
+                Icon(Icons.Default.OpenInNew, null)
+                Spacer(Modifier.width(8.dp))
+                Text(if (law.sourceUrl != null) "مشاهده منبع: " + targetLabel else "جست‌وجوی متن در سامانه ملی قوانین", fontWeight = FontWeight.SemiBold)
             }
             OutlinedButton(onClick = onSave, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
                 Icon(if (isSaved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, null)
