@@ -22,6 +22,7 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
@@ -538,11 +539,18 @@ private fun HomeScreen(
                     Icon(Icons.Default.Language, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(5.dp))
                     Text("سایت‌های حقوقی", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
-                    Spacer(Modifier.weight(1f))
-                    TextButton(onClick = onWebsites, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp)) { Text("مشاهده بیشتر", fontSize = 11.sp, fontWeight = FontWeight.Bold) }
                 }
-                androidx.compose.foundation.lazy.grid.LazyVerticalGrid(columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(3), modifier = Modifier.fillMaxWidth().height(3 * 142.dp + 2 * 10.dp), userScrollEnabled = false, horizontalArrangement = Arrangement.spacedBy(9.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    items(legalWebsites) { site -> LegalWebsiteTile(site) { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(site.url))) } }
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = 1.dp, vertical = 5.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(legalWebsites) { site ->
+                        LegalWebsiteTile(site, compact = true) {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(site.url)))
+                        }
+                    }
+                    item { WebsiteMoreTile(onClick = onWebsites) }
                 }
             }
         }
@@ -553,24 +561,48 @@ private data class LegalWebsite(val name: String, val url: String, val domain: S
 
 private val legalWebsites = listOf(
     LegalWebsite("سامانه ملی قوانین", "https://qavanin.ir", "qavanin.ir", "ق"),
-    LegalWebsite("پایگاه ملی قوانین", "https://dotic.ir", "dotic.ir", "د"),
     LegalWebsite("روزنامه رسمی", "https://rrk.ir", "rrk.ir", "ر"),
     LegalWebsite("سامانه ملی آرای قضایی", "https://ara.jri.ac.ir", "ara.jri.ac.ir", "آ"),
     LegalWebsite("مرکز پژوهش‌های مجلس", "https://rc.majlis.ir/fa", "rc.majlis.ir", "م"),
-    LegalWebsite("پرتال جامع قوه قضاییه", "https://www.dadiran.ir", "dadiran.ir", "ق"),
     LegalWebsite("درگاه خدمات قضایی", "https://adliran.ir", "adliran.ir", "ث"),
-    LegalWebsite("کانون وکلای مرکز", "https://icbar.ir", "icbar.ir", "و"),
-    LegalWebsite("سازمان ثبت اسناد", "https://ssaa.ir", "ssaa.ir", "ث")
+    LegalWebsite("پایگاه ملی قوانین", "https://dotic.ir", "dotic.ir", "د"),
+    LegalWebsite("SID", "https://sid.ir", "sid.ir", "س"),
+    LegalWebsite("نورمگز", "https://noormags.ir", "noormags.ir", "ن"),
+    LegalWebsite("مگیران", "https://magiran.com", "magiran.com", "م")
 )
 
 @Composable
-private fun LegalWebsiteTile(site: LegalWebsite, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth().height(142.dp), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 5.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween) {
-            Box(Modifier.size(58.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = .08f), RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
-                AsyncImage(model = "https://www.google.com/s2/favicons?domain=" + site.domain + "&sz=128", contentDescription = "لوگوی " + site.name, modifier = Modifier.size(38.dp))
+private fun LegalWebsiteTile(site: LegalWebsite, compact: Boolean = false, onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        modifier = (if (compact) Modifier.width(66.dp) else Modifier.fillMaxWidth()).height(142.dp),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+    ) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 3.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween) {
+            Box(Modifier.size(if (compact) 38.dp else 58.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = .08f), RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) {
+                AsyncImage(model = "https://www.google.com/s2/favicons?domain=" + site.domain + "&sz=128", contentDescription = "لوگوی " + site.name, modifier = Modifier.size(if (compact) 27.dp else 38.dp))
             }
-            Text(site.name, color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 15.sp)
+            Text(site.name, color = MaterialTheme.colorScheme.onSurface, fontSize = if (compact) 9.sp else 11.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = if (compact) 4 else 2, lineHeight = if (compact) 12.sp else 15.sp)
+        }
+    }
+}
+
+@Composable
+private fun WebsiteMoreTile(onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        modifier = Modifier.width(66.dp).height(142.dp),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+    ) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 3.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween) {
+            Box(Modifier.size(38.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = .08f), RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) {
+                Icon(Icons.Default.ArrowBack, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(23.dp))
+            }
+            Text("مشاهده بیشتر", color = MaterialTheme.colorScheme.onSurface, fontSize = 9.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, lineHeight = 12.sp)
         }
     }
 }
