@@ -287,7 +287,7 @@ private fun MainNavigationBar(current: String, onSelect: (String) -> Unit) {
         Triple("notes", "جزوات", Icons.Default.Description),
         Triple("library", "کتابخانه", Icons.Default.LocalLibrary)
     )
-    NavigationBar(containerColor = Color(0xFFFAFBF8), tonalElevation = 4.dp) {
+    NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 4.dp) {
         items.forEach { (route, label, icon) ->
             NavigationBarItem(
                 selected = current == route || (current == "saved" && route == "bank"),
@@ -591,7 +591,7 @@ private fun MainFeatureCard(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(19.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFF9FBF7)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp, pressedElevation = 1.dp)
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -689,7 +689,7 @@ private fun CategoryCard(item: LawCategory, count: Int, onClick: () -> Unit) {
     Card(
         onClick = onClick, modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(19.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFF8FAF5)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp, pressedElevation = 1.dp)
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -750,7 +750,7 @@ private fun LawCard(law: Law, isSaved: Boolean, onOpen: () -> Unit, onSave: () -
     Card(
         onClick = onOpen, modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFF9FBF7)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp, pressedElevation = 1.dp)
     ) {
         Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -803,7 +803,7 @@ private fun LawDetail(law: Law, isSaved: Boolean, onBack: () -> Unit, onSave: ()
                 AssistChip(onClick = {}, label = { Text(law.category, fontSize = 11.sp) })
             }
             HorizontalDivider(color = Line)
-            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFF9FBF7)), shape = RoundedCornerShape(18.dp), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(18.dp), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
                 Column(Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Text("وضعیت متن قانون", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Text("این نسخه، فهرست و دسته‌بندی قوانین را در اختیار می‌گذارد. متن کامل و تنقیح‌شده این قانون هنوز به بانک داده اپ اضافه نشده و برای جلوگیری از نمایش متن ناقص یا نادرست، در این صفحه درج نشده است.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 21.sp, textAlign = TextAlign.End)
