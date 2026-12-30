@@ -351,7 +351,7 @@ private fun MainNavigationBar(current: String, darkMode: Boolean, onSelect: (Str
                     androidx.compose.foundation.clickable { onSelect(route) }
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Icon(icon, contentDescription = label, tint = iconTint, modifier = Modifier.size(if (selected) 26.dp else 23.dp))
-                        Text(label, color = if (selected) (if (darkMode) ForestDark else Forest) else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium, maxLines = 1)
+                        if (route != "home") Text(label, color = if (selected) (if (darkMode) ForestDark else Forest) else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium, maxLines = 1)
                     }
                 }
             }
