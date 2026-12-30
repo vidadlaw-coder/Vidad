@@ -472,30 +472,17 @@ private fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(13.dp)
         ) {
             item {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("به ویداد خوش آمدی", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                        Text("فضای یکپارچه مطالعه، پژوهش و دسترسی حقوقی", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Icon(Icons.Default.AutoAwesome, null, tint = Gold, modifier = Modifier.size(25.dp))
-                }
-            }
-            item {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("مشاهده همه", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.weight(1f))
-                    Text("خدمات ویداد", color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                }
-            }
-            item {
                 androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
                     columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(3),
-                    modifier = Modifier.fillMaxWidth().height(if (showAll) 136.dp * 4 + 10.dp * 3 else 136.dp * 2 + 10.dp),
+                    modifier = Modifier.fillMaxWidth().height(
+                        if (showAll) 136.dp * ((tiles.size + 2) / 3) + 10.dp * (((tiles.size + 2) / 3) - 1)
+                        else 136.dp
+                    ),
                     userScrollEnabled = false,
                     horizontalArrangement = Arrangement.spacedBy(9.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    items(if (showAll) tiles else tiles.take(5)) { tile ->
+                    items(if (showAll) tiles else tiles.take(3)) { tile ->
                         NeumorphicHomeTile(tile = tile, darkMode = darkMode) {
                             if (tile.route == "bank") onBank() else onModule(tile.route)
                         }
@@ -506,7 +493,7 @@ private fun HomeScreen(
                 TextButton(onClick = { showAll = !showAll }, modifier = Modifier.fillMaxWidth()) {
                     Icon(if (showAll) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
                     Spacer(Modifier.width(5.dp))
-                    Text(if (showAll) "نمایش کمتر" else "مشاهده بیشتر", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Text(if (showAll) "نمایش کمتر" else "نمایش بیشتر", fontWeight = FontWeight.Bold, fontSize = 12.sp)
                 }
             }
         }
