@@ -4,6 +4,10 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -12,6 +16,7 @@ import androidx.compose.animation.togetherWith
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -22,10 +27,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -177,8 +185,8 @@ fun VidadApp() {
                             AnimatedContent(
                                 targetState = selectedLaw?.title ?: screen,
                                 transitionSpec = {
-                                    (fadeIn() + slideInHorizontally(initialOffsetX = { it / 7 }))
-                                        .togetherWith(fadeOut() + slideOutHorizontally(targetOffsetX = { -it / 7 }))
+                                    (fadeIn() + scaleIn(initialScale = 0.96f))
+                                        .togetherWith(fadeOut() + scaleOut(targetScale = 1.03f))
                                 },
                                 label = "vidad_screen_transition"
                             ) {
@@ -511,32 +519,77 @@ private data class HomeTileData(
 
 @Composable
 private fun NeumorphicHomeTile(tile: HomeTileData, darkMode: Boolean, onClick: () -> Unit) {
-    val tileColor = if (darkMode) Color(0xFF242E24) else Color(0xFFF2F5EF)
-    val shadow = if (darkMode) Color(0xFF101610) else Color(0xFFD8DFD2)
+    val tileColor = if (darkMode) Color(0xFF263126) else Color(0xFFF0F4EC)
+    val topHighlight = if (darkMode) Color(0xFF354335) else Color(0xFFFFFFFF)
+    val bottomShade = if (darkMode) Color(0xFF151D15) else Color(0xFFD5DED0)
+    val pressed = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val isPressed by pressed.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (isPressed) 0.975f else 1f, label = "tile_press_scale")
+    val elevation by animateDpAsState(if (isPressed) 2.dp else 7.dp, label = "tile_elevation")
+
     Card(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().height(126.dp),
-        shape = RoundedCornerShape(20.dp),
+        interactionSource = pressed,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(126.dp)
+            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .shadow(elevation, RoundedCornerShape(22.dp), clip = false),
+        shape = RoundedCornerShape(22.dp),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            if (darkMode) Color.White.copy(alpha = .055f) else topHighlight.copy(alpha = .9f)
+        ),
         colors = CardDefaults.cardColors(containerColor = tileColor),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp, pressedElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp, pressedElevation = 0.dp)
     ) {
-        Box(Modifier.fillMaxSize()) {
-            Box(Modifier.align(Alignment.TopStart).padding(7.dp).size(5.dp).background(tile.accent.copy(alpha = .65f), CircleShape))
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(
+                            if (darkMode) Color(0xFF2B382B) else Color(0xFFFAFCF8),
+                            tileColor,
+                            if (darkMode) Color(0xFF202A20) else Color(0xFFE8EEE4)
+                        )
+                    )
+                )
+        ) {
+            Box(
+                Modifier.align(Alignment.TopStart).padding(9.dp).size(6.dp)
+                    .background(tile.accent.copy(alpha = .78f), CircleShape)
+            )
             Column(
                 Modifier.fillMaxSize().padding(horizontal = 5.dp, vertical = 11.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 Box(
-                    Modifier.size(55.dp).background(tile.accent.copy(alpha = if (darkMode) .20f else .13f), RoundedCornerShape(18.dp)),
+                    Modifier
+                        .size(55.dp)
+                        .shadow(5.dp, RoundedCornerShape(18.dp), clip = false)
+                        .background(
+                            Brush.linearGradient(
+                                listOf(
+                                    if (darkMode) tile.accent.copy(alpha = .30f) else Color.White,
+                                    tile.accent.copy(alpha = if (darkMode) .18f else .14f)
+                                )
+                            ),
+                            RoundedCornerShape(18.dp)
+                        ),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(tile.icon, null, tint = tile.accent, modifier = Modifier.size(29.dp))
+                    Icon(tile.icon, null, tint = tile.accent, modifier = Modifier.size(28.dp))
                 }
                 Text(
-                    tile.title, color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = 10.sp, fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center, maxLines = 2, lineHeight = 14.sp
+                    tile.title,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    lineHeight = 14.sp
                 )
             }
         }
