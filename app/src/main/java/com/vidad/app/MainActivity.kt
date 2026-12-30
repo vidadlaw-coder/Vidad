@@ -280,7 +280,32 @@ private fun VidadDrawer(darkMode: Boolean, onNavigate: (String) -> Unit) {
             )
         }
         Spacer(Modifier.weight(1f))
-        Text(if (darkMode) "حالت شب فعال است" else "حالت روز فعال است", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(10.dp))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                Icons.Default.Devices,
+                contentDescription = "نسخه اپلیکیشن",
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(19.dp)
+            )
+            Spacer(Modifier.width(7.dp))
+            Text(
+                "نسخه اپلیکیشن",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium
+            )
+            Spacer(Modifier.weight(1f))
+            Text(
+                "0.1.0",
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
     }
 }
 
@@ -476,8 +501,9 @@ private fun HomeScreen(
                 androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
                     columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(3),
                     modifier = Modifier.fillMaxWidth().height(
-                        if (showAll) 136.dp * ((tiles.size + 2) / 3) + 10.dp * (((tiles.size + 2) / 3) - 1)
-                        else 136.dp
+                        136.dp * (if (showAll) (tiles.size + 2) / 3 else 1) +
+                            10.dp * ((if (showAll) (tiles.size + 2) / 3 else 1) - 1) +
+                            18.dp
                     ),
                     userScrollEnabled = false,
                     horizontalArrangement = Arrangement.spacedBy(9.dp),
@@ -491,7 +517,10 @@ private fun HomeScreen(
                 }
             }
             item {
-                TextButton(onClick = { showAll = !showAll }, modifier = Modifier.fillMaxWidth()) {
+                TextButton(
+                    onClick = { showAll = !showAll },
+                    modifier = Modifier.fillMaxWidth().padding(top = 7.dp, bottom = 8.dp)
+                ) {
                     Icon(if (showAll) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
                     Spacer(Modifier.width(5.dp))
                     Text(if (showAll) "نمایش کمتر" else "نمایش بیشتر", fontWeight = FontWeight.Bold, fontSize = 12.sp)
