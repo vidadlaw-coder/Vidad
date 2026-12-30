@@ -242,7 +242,7 @@ fun VidadApp() {
                             }
                         }
                         if (selectedLaw == null) MainNavigationBar(
-                            current = screen,
+                            current = if (screen == "legal_figures_select") "legal_figures" else screen,
                             darkMode = darkMode,
                             onSelect = { screen = it; category = null; query = "" }
                         )
