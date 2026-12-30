@@ -62,6 +62,15 @@ private val PersianSerif = FontFamily.Serif
 private data class Law(val title: String, val category: String, val description: String, val tag: String, val sourceUrl: String? = null, val sourceLabel: String? = null, val sourceNote: String? = null, val fullText: String = "", val relatedRulings: List<Pair<String, String>> = emptyList())
 private data class LawCategory(val title: String, val subtitle: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
 
+private fun readConstitutionText(context: android.content.Context): String = runCatching {
+    context.assets.list("laws/constitution").orEmpty()
+        .filter { it.endsWith(".txt") }
+        .sorted()
+        .joinToString("\n\n") { fileName ->
+            context.assets.open("laws/constitution/$fileName").bufferedReader(Charsets.UTF_8).use { it.readText() }
+        }
+}.getOrDefault("")
+
 private val lawCategories = listOf(
  LawCategory("حقوق اساسی و عمومی","قانون اساسی، حقوق ملت و نهادهای عمومی",Icons.Default.AccountBalance),
  LawCategory("حقوق اداری","ساختار دولت، استخدام و نظارت اداری",Icons.Default.Domain),
@@ -1052,12 +1061,15 @@ private fun BankScreen(
     saved: Set<String>, onSave: (Law) -> Unit,
     onOpen: (Law) -> Unit, onBack: () -> Unit
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val constitutionText = remember { readConstitutionText(context) }
     val visible: List<Law> = laws.filter {
+        val searchableText = if (it.title == "قانون اساسی جمهوری اسلامی ایران") constitutionText else it.fullText
         (!showSavedOnly || it.title in saved) &&
             (category == null || it.category == category) &&
             (query.isBlank() || it.title.contains(query.trim(), true) ||
                 it.description.contains(query.trim(), true) || it.category.contains(query.trim(), true) ||
-                it.fullText.contains(query.trim(), true))
+                searchableText.contains(query.trim(), true))
     }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().background(ForestDark).padding(horizontal = 10.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1205,14 +1217,7 @@ private fun LawDetail(law: Law, isSaved: Boolean, onBack: () -> Unit, onSave: ()
     val context = androidx.compose.ui.platform.LocalContext.current
     val displayFullText = remember(law.title) {
         if (law.title == "قانون اساسی جمهوری اسلامی ایران") {
-            runCatching {
-                context.assets.list("laws/constitution").orEmpty()
-                    .filter { it.endsWith(".txt") }
-                    .sorted()
-                    .joinToString("\\n\\n") { fileName ->
-                        context.assets.open("laws/constitution/$fileName").bufferedReader(Charsets.UTF_8).use { it.readText() }
-                    }
-            }.getOrDefault(law.fullText)
+            readConstitutionText(context).ifBlank { law.fullText }
         } else law.fullText
     }
     Column(Modifier.fillMaxSize()) {
