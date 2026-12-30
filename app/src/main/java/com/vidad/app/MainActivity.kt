@@ -324,19 +324,13 @@ private fun HomeScreen(
             }
             item { SectionHeading("ابزارها و منابع تکمیلی", "امکانات تخصصی در دسترس از صفحه اصلی") }
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        HomeTile("آراء وحدت رویه", "آرای دیوان عالی", Icons.Default.AccountBalance, Modifier.weight(1f)) { onModule("precedents") }
-                        HomeTile("نظریات مشورتی", "دیدگاه‌های حقوقی", Icons.Default.Forum, Modifier.weight(1f)) { onModule("opinions") }
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        HomeTile("نشست‌های قضایی", "دیدگاه‌های قضایی", Icons.Default.Groups, Modifier.weight(1f)) { onModule("sessions") }
-                        HomeTile("ترمینولوژی", "واژه‌نامه حقوقی", Icons.Default.Translate, Modifier.weight(1f)) { onModule("terminology") }
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        HomeTile("محاسبات حقوقی", "ابزارهای محاسباتی", Icons.Default.Calculate, Modifier.weight(1f)) { onModule("calculators") }
-                        HomeTile("دستیار وکیل", "یادداشت و یادآور", Icons.Default.WorkspacePremium, Modifier.weight(1f)) { onModule("lawyer") }
-                    }
+                Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                    MainFeatureCard("آراء وحدت رویه", "آرای دیوان عالی کشور و مراجع مربوط", Icons.Default.AccountBalance) { onModule("precedents") }
+                    MainFeatureCard("نظریات مشورتی", "دیدگاه‌ها و پاسخ‌های مشورتی حقوقی", Icons.Default.Forum) { onModule("opinions") }
+                    MainFeatureCard("نشست‌های قضایی", "دیدگاه‌ها و نتایج نشست‌های قضایی", Icons.Default.Groups) { onModule("sessions") }
+                    MainFeatureCard("ترمینولوژی حقوقی", "واژه‌نامه و تعریف اصطلاحات تخصصی", Icons.Default.Translate) { onModule("terminology") }
+                    MainFeatureCard("محاسبات حقوقی", "ابزارهای محاسبه و برآورد حقوقی", Icons.Default.Calculate) { onModule("calculators") }
+                    MainFeatureCard("دستیار وکیل", "فضای یادداشت‌ها، یادآورها و امور حقوقی", Icons.Default.WorkspacePremium) { onModule("lawyer") }
                 }
             }
             item {
