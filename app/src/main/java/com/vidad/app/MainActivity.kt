@@ -73,6 +73,20 @@ private fun readConstitutionText(context: android.content.Context): String = run
         }
 }.getOrDefault("")
 
+private fun readLawTexts(context: android.content.Context): Map<String, String> = runCatching {
+    val raw = context.assets.open("laws/texts.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+    val root = org.json.JSONObject(raw)
+    val texts = root.optJSONObject("texts") ?: org.json.JSONObject()
+    buildMap {
+        val keys = texts.keys()
+        while (keys.hasNext()) {
+            val title = keys.next()
+            val body = texts.optString(title).trim()
+            if (body.isNotEmpty()) put(title, body)
+        }
+    }
+}.getOrDefault(emptyMap())
+
 private val lawCategories = listOf(
  LawCategory("حقوق اساسی و عمومی","قانون اساسی، حقوق ملت و نهادهای عمومی",Icons.Default.AccountBalance),
  LawCategory("حقوق اداری","ساختار دولت، استخدام و نظارت اداری",Icons.Default.Domain),
@@ -1088,7 +1102,9 @@ private fun BankScreen(
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val constitutionText = remember { readConstitutionText(context) }
-    val visible: List<Law> = laws.filter {
+    val lawTexts = remember { readLawTexts(context) }
+    val loadedLaws = remember(lawTexts) { laws.map { law -> law.copy(fullText = lawTexts[law.title] ?: law.fullText) } }
+    val visible: List<Law> = loadedLaws.filter {
         val searchableText = if (it.title == "قانون اساسی جمهوری اسلامی ایران") constitutionText else it.fullText
         (!showSavedOnly || it.title in saved) &&
             (category == null || it.category == category) &&
