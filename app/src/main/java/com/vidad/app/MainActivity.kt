@@ -200,7 +200,6 @@ fun VidadApp() {
                                     }
                                 )
                                 screen == "home" -> HomeScreen(
-                                    savedCount = saved.size,
                                     darkMode = darkMode,
                                     onMenu = { scope.launch { drawerState.open() } },
                                     onToggleTheme = {
@@ -208,7 +207,6 @@ fun VidadApp() {
                                         preferences.edit().putBoolean("dark_mode", darkMode).apply()
                                     },
                                     onBank = { screen = "bank"; category = null; query = "" },
-                                    onSaved = { screen = "saved" },
                                     onModule = { screen = it }
                                 )
                                 screen == "bank" || screen == "saved" -> BankScreen(
@@ -256,14 +254,14 @@ private fun VidadDrawer(darkMode: Boolean, onNavigate: (String) -> Unit) {
             Spacer(Modifier.width(12.dp))
             Column(horizontalAlignment = Alignment.End) {
                 Text("ویداد", fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
-                Text("دسترسی تخصصی به دانش حقوقی", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("دسترسی تخصصی به دانش حقوقی", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
         Spacer(Modifier.height(10.dp))
         entries.forEach { (route, label, icon) ->
             NavigationDrawerItem(
-                label = { Text(label, fontSize = 13.sp, fontWeight = FontWeight.Medium) },
+                label = { Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) },
                 selected = false,
                 onClick = { onNavigate(route) },
                 icon = { Icon(icon, null, tint = MaterialTheme.colorScheme.primary) },
@@ -377,16 +375,16 @@ private fun ModuleScreen(screen: String, onBack: () -> Unit) {
                         onClick = {},
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(17.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFFF9FBF7)),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
                     ) {
                         Row(
                             Modifier.fillMaxWidth().padding(16.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Default.ChevronLeft, null, tint = Muted)
+                            Icon(Icons.Default.ChevronLeft, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.weight(1f))
-                            Text(section, color = Ink, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                            Text(section, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                             Spacer(Modifier.width(12.dp))
                             Icon(Icons.Default.Folder, null, tint = Forest)
                         }
@@ -401,7 +399,7 @@ private fun ModuleScreen(screen: String, onBack: () -> Unit) {
                 ) {
                     Icon(Icons.Default.Inventory2, null, tint = Muted, modifier = Modifier.size(30.dp))
                     Text("ساختار این بخش آماده‌سازی شده است", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                    Text("در این مرحله فقط بدنه و مسیرهای دسترسی طراحی می‌شوند؛ محتوا بعداً اضافه خواهد شد.", color = Muted, fontSize = 10.sp, textAlign = TextAlign.Center)
+                    Text("در این مرحله فقط بدنه و مسیرهای دسترسی طراحی می‌شوند؛ محتوا بعداً اضافه خواهد شد.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, textAlign = TextAlign.Center)
                 }
             }
         }
@@ -410,12 +408,10 @@ private fun ModuleScreen(screen: String, onBack: () -> Unit) {
 
 @Composable
 private fun HomeScreen(
-    savedCount: Int,
     darkMode: Boolean,
     onMenu: () -> Unit,
     onToggleTheme: () -> Unit,
     onBank: () -> Unit,
-    onSaved: () -> Unit,
     onModule: (String) -> Unit
 ) {
     var showAll by remember { mutableStateOf(false) }
@@ -444,7 +440,7 @@ private fun HomeScreen(
             Spacer(Modifier.weight(1f))
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Text("ویداد", color = MaterialTheme.colorScheme.onSurface, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                Text("دانش حقوقی، دسترسی روشن", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp)
+                Text("دانش حقوقی، دسترسی روشن", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
             }
             Spacer(Modifier.weight(1f))
             IconButton(onClick = onToggleTheme) {
@@ -492,18 +488,6 @@ private fun HomeScreen(
                     Icon(if (showAll) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
                     Spacer(Modifier.width(5.dp))
                     Text(if (showAll) "نمایش کمتر" else "مشاهده بیشتر", fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                }
-            }
-            item {
-                Row(
-                    Modifier.fillMaxWidth().background(if (darkMode) Color(0xFF293629) else Color(0xFFE8EEE2), RoundedCornerShape(17.dp)).padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("$savedCount مورد", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.weight(1f))
-                    Text("نشان‌شده‌های من", color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                    Spacer(Modifier.width(8.dp))
-                    Icon(Icons.Default.Bookmarks, null, tint = MaterialTheme.colorScheme.primary)
                 }
             }
         }
@@ -630,7 +614,7 @@ private fun HomeTile(title: String, subtitle: String, icon: androidx.compose.ui.
     Card(
         onClick = onClick, modifier = modifier.height(142.dp),
         shape = RoundedCornerShape(21.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFF8FAF5)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 1.dp)
     ) {
         Column(Modifier.fillMaxSize().padding(15.dp), verticalArrangement = Arrangement.SpaceBetween, horizontalAlignment = Alignment.End) {
@@ -742,13 +726,13 @@ private fun TopHeader() {
 private fun SearchBox(value: String, onChange: (String) -> Unit) {
     OutlinedTextField(
         value = value, onValueChange = onChange, modifier = Modifier.fillMaxWidth(),
-        placeholder = { Text("نام قانون یا موضوع موردنظر...", fontSize = 12.sp, color = Muted) },
+        placeholder = { Text("نام قانون یا موضوع موردنظر...", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) },
         leadingIcon = { Icon(Icons.Default.Search, null, tint = Forest) },
         trailingIcon = if (value.isNotEmpty()) ({ IconButton(onClick = { onChange("") }) { Icon(Icons.Default.Close, "پاک کردن") } }) else null,
         singleLine = true, shape = RoundedCornerShape(16.dp),
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = Forest, unfocusedBorderColor = Line,
-            focusedContainerColor = Color(0xFFF9FBF7), unfocusedContainerColor = Color(0xFFF9FBF7)
+            focusedContainerColor = MaterialTheme.colorScheme.surface, unfocusedContainerColor = MaterialTheme.colorScheme.surface
         )
     )
 }
@@ -757,7 +741,7 @@ private fun SearchBox(value: String, onChange: (String) -> Unit) {
 private fun SectionHeading(title: String, subtitle: String) {
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(title, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Ink)
-        Text(subtitle, fontSize = 11.sp, color = Muted, fontWeight = FontWeight.Normal)
+        Text(subtitle, fontSize = 11.sp, color = Muted, fontWeight = FontWeight.Medium)
     }
 }
 
