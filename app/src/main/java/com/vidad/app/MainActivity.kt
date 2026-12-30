@@ -59,7 +59,7 @@ private val Muted = Color(0xFF788174)
 private val Line = Color(0xFFE2E8DC)
 private val PersianSerif = FontFamily.Serif
 
-private data class Law(val title: String, val category: String, val description: String, val tag: String)
+private data class Law(val title: String, val category: String, val description: String, val tag: String, val sourceUrl: String? = null, val sourceLabel: String? = null, val sourceNote: String? = null)
 private data class LawCategory(val title: String, val subtitle: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
 
 private val lawCategories = listOf(
@@ -83,9 +83,14 @@ private val lawCategories = listOf(
 )
 
 private val laws = listOf(
- Law("قانون اساسی جمهوری اسلامی ایران","حقوق اساسی و عمومی","اصول بنیادین نظام سیاسی و حقوق ملت","مصوب ۱۳۵۸؛ بازنگری ۱۳۶۸"),
- Law("قانون اساسی ایالات متحده آمریکا","حقوق اساسی و عمومی","سند بنیادین ساختار حکومت فدرال، تفکیک قوا و حقوق اساسی در ایالات متحده","مصوب ۱۷۸۷؛ لازم‌الاجرا از ۱۷۸۹"),
- Law("قانون اساسی جمهوری پنجم فرانسه","حقوق اساسی و عمومی","قانون اساسی نظام جمهوری پنجم فرانسه و چارچوب نهادهای سیاسی آن","مصوب ۱۹۵۸"),
+ Law("قانون اساسی جمهوری اسلامی ایران","حقوق اساسی و عمومی","اصول بنیادین نظام سیاسی و حقوق ملت","مصوب ۱۳۵۸؛ بازنگری ۱۳۶۸", sourceUrl = "https://qavanin.ir/Law/PrintText/?IDS=6623702055317218729&font=", sourceLabel = "سامانه ملی قوانین و مقررات", sourceNote = "پیوند متن قانون اساسی در سامانه قوانین؛ نسخه جاری با بازنگری ۱۳۶۸."),
+ Law("قانون اساسی ایالات متحده آمریکا","حقوق اساسی و عمومی","متن اصلی انگلیسی؛ سند بنیادین ساختار حکومت فدرال و تفکیک قوا","مصوب ۱۷۸۷؛ لازم‌الاجرا از ۱۷۸۹", sourceUrl = "https://www.archives.gov/founding-docs/constitution-transcript", sourceLabel = "آرشیو ملی آمریکا", sourceNote = "ترانویسی سند اصلی ۱۷۸۷ است. اصلاحیه‌های اول تا دهم و یازدهم تا بیست‌وهفتم در دو مدخل جداگانه آمده‌اند."),
+ Law("قانون اساسی جمهوری پنجم فرانسه","حقوق اساسی و عمومی","متن رسمی فرانسویِ قانون اساسی جمهوری پنجم، در نسخه تجمیعی جاری","مصوب ۴ اکتبر ۱۹۵۸؛ اصلاحات بعدی", sourceUrl = "https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000571356", sourceLabel = "Légifrance ـ پایگاه رسمی حقوق فرانسه", sourceNote = "نسخه تجمیعی قانون اساسی ۱۹۵۸. اسناد دارای ارزش قانون اساسی که در مقدمه به آن‌ها ارجاع شده، جداگانه ثبت شده‌اند.") ,
+ Law("اصلاحیه‌های اول تا دهم قانون اساسی آمریکا (منشور حقوق)","حقوق اساسی و عمومی","ده اصلاحیه نخست قانون اساسی آمریکا؛ متن اصلی انگلیسی","تصویب ۱۷۸۹؛ تنفیذ ۱۷۹۱", sourceUrl = "https://www.archives.gov/founding-docs/bill-of-rights-transcript", sourceLabel = "آرشیو ملی آمریکا", sourceNote = "متن ترانویسی‌شده رسمی منشور حقوق؛ اصلاحیه‌های ۱۱ تا ۲۷ در مدخل بعدی آمده‌اند."),
+ Law("اصلاحیه‌های یازدهم تا بیست‌وهفتم قانون اساسی آمریکا","حقوق اساسی و عمومی","اصلاحیه‌های بعدی قانون اساسی آمریکا، شامل اصلاحات مربوط به ساختار دولت و حقوق بنیادین","۱۱ تا ۲۷", sourceUrl = "https://www.archives.gov/founding-docs/amendments-11-27", sourceLabel = "آرشیو ملی آمریکا", sourceNote = "متن اصلاحیه‌های یازدهم تا بیست‌وهفتم؛ اصلاحیه هجدهم بعداً با اصلاحیه بیست‌ویکم نسخ شده است."),
+ Law("اعلامیه حقوق بشر و شهروند فرانسه","حقوق اساسی و عمومی","اعلامیه ۱۷ ماده‌ای حقوق و آزادی‌های بنیادین؛ از اسناد دارای ارزش قانون اساسی در فرانسه","مصوب ۲۶ اوت ۱۷۸۹", sourceUrl = "https://www.legifrance.gouv.fr/contenu/menu/droit-national-en-vigueur/constitution/declaration-des-droits-de-l-homme-et-du-citoyen-de-1789/", sourceLabel = "Légifrance ـ پایگاه رسمی حقوق فرانسه", sourceNote = "متن رسمی فرانسوی اعلامیه ۱۷۸۹؛ دارای ارزش قانون اساسی در نظام حقوقی فرانسه."),
+ Law("مقدمه قانون اساسی فرانسه","حقوق اساسی و عمومی","اصول سیاسی، اقتصادی و اجتماعی و حقوق بنیادین مندرج در مقدمه قانون اساسی جمهوری چهارم","مصوب ۲۷ اکتبر ۱۹۴۶", sourceUrl = "https://www.conseil-constitutionnel.fr/sites/default/files/2019-03/20190307_Préambule_constitution_1946.pdf", sourceLabel = "شورای قانون اساسی فرانسه", sourceNote = "متن رسمی فرانسوی مقدمه ۱۹۴۶؛ در نظام حقوقی فرانسه دارای ارزش قانون اساسی است."),
+ Law("منشور محیط زیست فرانسه","حقوق اساسی و عمومی","اصول بنیادین حقوق و تکالیف زیست‌محیطی که به مقدمه قانون اساسی فرانسه پیوند خورده است","مصوب ۲۰۰۴؛ الحاق ۲۰۰۵", sourceUrl = "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000000790249", sourceLabel = "Légifrance ـ پایگاه رسمی حقوق فرانسه", sourceNote = "متن منشور در ماده ۲ قانون اساسی شماره ۲۰۰۵-۲۰۵ درج شده و در مجموعه متون دارای ارزش قانون اساسی فرانسه قرار دارد."),
  Law("قانون همه‌پرسی در جمهوری اسلامی ایران","حقوق اساسی و عمومی","قواعد برگزاری همه‌پرسی","مصوب ۱۳۶۸"),
  Law("قانون انتشار و دسترسی آزاد به اطلاعات","حقوق اساسی و عمومی","حق دسترسی به اطلاعات عمومی","مصوب ۱۳۸۸"),
  Law("قانون شفافیت و نظارت بر تأمین مالی فعالیت‌های انتخاباتی","حقوق اساسی و عمومی","شفافیت منابع مالی فعالیت‌های انتخاباتی","مصوب ۱۳۹۸"),
@@ -148,7 +153,11 @@ private val laws = listOf(
  Law("قانون ثبت اختراعات، طرح‌های صنعتی و علائم تجاری","مالکیت فکری و فناوری","حمایت از اختراع، طرح صنعتی و علامت","مصوب ۱۳۸۶"),
  Law("قانون تجارت الکترونیکی","مالکیت فکری و فناوری","داده‌پیام، امضای الکترونیکی و مبادلات الکترونیکی","مصوب ۱۳۸۲"),
  Law("قانون تعیین وضعیت تابعیت فرزندان حاصل از ازدواج زنان ایرانی با مردان خارجی","حقوق اساسی و عمومی","قواعد اعطای تابعیت به فرزندان مشمول","مصوب ۱۳۹۸"),
- Law("قانون حمایت از خانواده و جوانی جمعیت","قوانین متفرقه","احکام حمایتی و سیاست‌های جمعیتی","مصوب ۱۴۰۰")
+ Law("قانون حمایت از خانواده و جوانی جمعیت","قوانین متفرقه","احکام حمایتی و سیاست‌های جمعیتی","مصوب ۱۴۰۰"),
+ Law("قانون اساسنامه شرکت ملی نفت ایران","اساسنامه‌ها","اساسنامه قانونی شرکت ملی نفت ایران؛ دارای ۸۴ ماده","مصوب ۱۳۹۵/۰۲/۲۱", sourceUrl = "https://lawlex.ir/laws/asasnamh-shrkt-mli-nft", sourceLabel = "لالکس؛ با انتساب متن به مرکز پژوهش‌های مجلس", sourceNote = "متن منتشرشده شامل ۸۴ ماده است. برای استناد نهایی، نسخه و اصلاحات باید با روزنامه رسمی و سامانه ملی قوانین تطبیق داده شود."),
+ Law("آیین‌نامه اجرایی قانون انتشار و دسترسی آزاد به اطلاعات","آیین‌نامه‌ها","نحوه اجرای قانون انتشار و دسترسی آزاد به اطلاعات، از جمله تعاریف و تشریفات دسترسی","مصوب ۱۳۹۳", sourceUrl = "https://www.ekhtebar.ir/%D8%A2%DB%8C%DB%8C%D9%86%E2%80%8C%D9%86%D8%A7%D9%85%D9%87-%D8%A7%D8%AC%D8%B1%D8%A7%DB%8C%DB%8C-%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A7%D9%86%D8%AA%D8%B4%D8%A7%D8%B1-%D9%88-%D8%AF%D8%B3%D8%AA%D8%B1%D8%B3/", sourceLabel = "پایگاه خبری اختبار", sourceNote = "نسخه متنی منتشرشده در یک پایگاه حقوقی غیردولتی؛ وضعیت و اصلاحات احتمالی باید با سامانه ملی قوانین و مقررات تطبیق داده شود."),
+ Law("درگاه جست‌وجوی مصوبات و تصویب‌نامه‌ها","مصوبات و تصویب‌نامه‌ها","مسیر دسترسی به مخزن ملی قوانین و مقررات برای جست‌وجوی مصوبات و تصویب‌نامه‌های منتشرشده","درگاه مرجع", sourceUrl = "https://qavanin.ir/", sourceLabel = "سامانه ملی قوانین و مقررات کشور", sourceNote = "این مدخل، درگاه جست‌وجوی اسناد است و متن یک تصویب‌نامه منفرد محسوب نمی‌شود."),
+ Law("مجموعه بخشنامه‌های سازمان تأمین اجتماعی","بخشنامه‌ها","درگاه تخصصی انتشار و جست‌وجوی بخشنامه‌ها و اسناد مرتبط با تأمین اجتماعی","سامانه رسمی", sourceUrl = "https://law.tamin.ir/", sourceLabel = "سامانه رسمی قوانین و مقررات تأمین اجتماعی", sourceNote = "این منبع آرشیو تخصصی اسناد تأمین اجتماعی است، نه مجموعه تمام بخشنامه‌های دستگاه‌های کشور.")
 )
 
 class MainActivity : ComponentActivity() {
@@ -1009,8 +1018,8 @@ private fun BankScreen(
         Row(Modifier.fillMaxWidth().background(ForestDark).padding(horizontal = 10.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.Default.ArrowForward, "بازگشت", tint = Color.White) }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                Text("بانک قوانین", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                Text("قوانین بر اساس حوزه حقوقی", color = Color.White.copy(alpha = .7f), fontSize = 11.sp)
+                Text("بانک قوانین و اسناد", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text("قوانین و اسناد حقوقی بر اساس دسته‌بندی", color = Color.White.copy(alpha = .7f), fontSize = 11.sp)
             }
             Icon(Icons.Default.MenuBook, null, tint = Gold, modifier = Modifier.padding(horizontal = 12.dp).size(25.dp))
         }
@@ -1057,7 +1066,7 @@ private fun CategoryCard(item: LawCategory, count: Int, onClick: () -> Unit) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Default.ChevronLeft, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(19.dp))
             Spacer(Modifier.width(8.dp))
-            Text(if (count > 0) count.toString() + " قانون" else "در حال تکمیل", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+            Text(if (count > 0) count.toString() + " عنوان" else "هنوز سندی ثبت نشده", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
             Spacer(Modifier.weight(1f))
             Column(Modifier.weight(3f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(item.title, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -1088,7 +1097,7 @@ private fun TopHeader() {
 private fun SearchBox(value: String, onChange: (String) -> Unit) {
     OutlinedTextField(
         value = value, onValueChange = onChange, modifier = Modifier.fillMaxWidth(),
-        placeholder = { Text("نام قانون یا موضوع موردنظر...", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+        placeholder = { Text("نام قانون، سند یا موضوع موردنظر...", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) },
         leadingIcon = { Icon(Icons.Default.Search, null, tint = Forest) },
         trailingIcon = if (value.isNotEmpty()) ({ IconButton(onClick = { onChange("") }) { Icon(Icons.Default.Close, "پاک کردن") } }) else null,
         singleLine = true, shape = RoundedCornerShape(16.dp),
@@ -1152,7 +1161,7 @@ private fun LawDetail(law: Law, isSaved: Boolean, onBack: () -> Unit, onSave: ()
         Row(Modifier.fillMaxWidth().background(ForestDark).padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.Default.ArrowForward, "بازگشت", tint = Color.White) }
             Spacer(Modifier.weight(1f))
-            Text("مشخصات قانون", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text("جزئیات سند", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
         }
         Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp), horizontalAlignment = Alignment.End) {
             Box(Modifier.size(54.dp).background(Color(0xFFE8EEE2), RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
@@ -1167,8 +1176,25 @@ private fun LawDetail(law: Law, isSaved: Boolean, onBack: () -> Unit, onSave: ()
             HorizontalDivider(color = Line)
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(18.dp), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
                 Column(Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Text("وضعیت متن قانون", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    Text("این نسخه، فهرست و دسته‌بندی قوانین را در اختیار می‌گذارد. متن کامل و تنقیح‌شده این قانون هنوز به بانک داده اپ اضافه نشده و برای جلوگیری از نمایش متن ناقص یا نادرست، در این صفحه درج نشده است.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 21.sp, textAlign = TextAlign.End)
+                    Text("وضعیت متن و منبع", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text(
+                        law.sourceNote ?: "متن کامل و تنقیح‌شده این سند هنوز داخل برنامه ذخیره نشده است. برای جلوگیری از نمایش متن ناقص یا نادرست، متن ساختگی در این صفحه درج نمی‌شود.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 21.sp, textAlign = TextAlign.End
+                    )
+                }
+            }
+            if (law.sourceUrl != null) {
+                val context = androidx.compose.ui.platform.LocalContext.current
+                OutlinedButton(
+                    onClick = {
+                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(law.sourceUrl))) }
+                            .onFailure { Toast.makeText(context, "بازکردن منبع ممکن نشد", Toast.LENGTH_SHORT).show() }
+                    },
+                    modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)
+                ) {
+                    Icon(Icons.Default.OpenInNew, null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("مشاهده منبع: " + (law.sourceLabel ?: "منبع"), fontWeight = FontWeight.SemiBold)
                 }
             }
             OutlinedButton(onClick = onSave, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
