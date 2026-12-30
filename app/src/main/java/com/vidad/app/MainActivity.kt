@@ -119,7 +119,8 @@ fun VidadApp() {
                                 onQuery = { query = it },
                                 category = category,
                                 onCategory = { category = it },
-                                saved = if (screen == "saved") saved else saved,
+                                showSavedOnly = screen == "saved",
+                                saved = saved,
                                 onSave = { law -> saved = if (law.title in saved) saved - law.title else saved + law.title },
                                 onOpen = { selectedLaw = it },
                                 onBack = { screen = "home"; category = null; query = "" }
@@ -407,11 +408,13 @@ private fun HomeTile(title: String, subtitle: String, icon: androidx.compose.ui.
 private fun BankScreen(
     query: String, onQuery: (String) -> Unit,
     category: String?, onCategory: (String?) -> Unit,
+    showSavedOnly: Boolean,
     saved: Set<String>, onSave: (Law) -> Unit,
     onOpen: (Law) -> Unit, onBack: () -> Unit
 ) {
     val visible = laws.filter {
-        (category == null || it.category == category) &&
+        (!showSavedOnly || it.title in saved) &&
+            (category == null || it.category == category) &&
             (query.isBlank() || it.title.contains(query.trim(), true) ||
                 it.description.contains(query.trim(), true) || it.category.contains(query.trim(), true))
     }
@@ -430,7 +433,7 @@ private fun BankScreen(
             verticalArrangement = Arrangement.spacedBy(13.dp)
         ) {
             item { SearchBox(query, onQuery) }
-            if (category == null) {
+            if (category == null && !showSavedOnly) {
                 item { SectionHeading("حوزه‌های حقوقی", "برای مشاهده قوانین، یک حوزه را انتخاب کن") }
                 items(lawCategories) { item -> CategoryCard(item, laws.count { law -> law.category == item.title }) { onCategory(item.title) } }
                 item { Text("فهرست قوانین موجود در این نسخه: " + laws.size + " عنوان", color = Muted, fontSize = 10.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
@@ -439,7 +442,7 @@ private fun BankScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(visible.size.toString() + " عنوان", color = Muted, fontSize = 11.sp)
                         Spacer(Modifier.weight(1f))
-                        Text(category, color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        Text(if (showSavedOnly) "نشان‌شده‌های من" else category.orEmpty(), color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     }
                 }
                 item {
