@@ -535,11 +535,11 @@ private fun HomeScreen(
             }
             item {
                 Row(Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = onWebsites, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp)) { Text("مشاهده بیشتر", fontSize = 11.sp, fontWeight = FontWeight.Bold) }
-                    Spacer(Modifier.weight(1f))
-                    Text("سایت‌های حقوقی", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
-                    Spacer(Modifier.width(5.dp))
                     Icon(Icons.Default.Language, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(5.dp))
+                    Text("سایت‌های حقوقی", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = onWebsites, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp)) { Text("مشاهده بیشتر", fontSize = 11.sp, fontWeight = FontWeight.Bold) }
                 }
                 androidx.compose.foundation.lazy.grid.LazyVerticalGrid(columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(3), modifier = Modifier.fillMaxWidth().height(3 * 142.dp + 2 * 10.dp), userScrollEnabled = false, horizontalArrangement = Arrangement.spacedBy(9.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(legalWebsites) { site -> LegalWebsiteTile(site) { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(site.url))) } }
@@ -569,7 +569,6 @@ private fun LegalWebsiteTile(site: LegalWebsite, onClick: () -> Unit) {
         Column(Modifier.fillMaxSize().padding(horizontal = 5.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween) {
             Box(Modifier.size(58.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = .08f), RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
                 AsyncImage(model = "https://www.google.com/s2/favicons?domain=" + site.domain + "&sz=128", contentDescription = "لوگوی " + site.name, modifier = Modifier.size(38.dp))
-                Text(site.mark, color = MaterialTheme.colorScheme.primary, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
             }
             Text(site.name, color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 15.sp)
         }
