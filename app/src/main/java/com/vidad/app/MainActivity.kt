@@ -1203,6 +1203,18 @@ private fun EmptyState() {
 @Composable
 private fun LawDetail(law: Law, isSaved: Boolean, onBack: () -> Unit, onSave: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
+    val displayFullText = remember(law.title) {
+        if (law.title == "قانون اساسی جمهوری اسلامی ایران") {
+            runCatching {
+                context.assets.list("laws/constitution").orEmpty()
+                    .filter { it.endsWith(".txt") }
+                    .sorted()
+                    .joinToString("\\n\\n") { fileName ->
+                        context.assets.open("laws/constitution/$fileName").bufferedReader(Charsets.UTF_8).use { it.readText() }
+                    }
+            }.getOrDefault(law.fullText)
+        } else law.fullText
+    }
     Column(Modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxWidth().background(ForestDark).padding(horizontal = 12.dp, vertical = 12.dp),
@@ -1224,7 +1236,7 @@ private fun LawDetail(law: Law, isSaved: Boolean, onBack: () -> Unit, onSave: ()
                 Text(law.title, color = MaterialTheme.colorScheme.onSurface, fontSize = 21.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
             }
             item { HorizontalDivider(color = Line) }
-            if (law.fullText.isBlank()) {
+            if (displayFullText.isBlank()) {
                 item {
                     Text(
                         "متن کامل و تطبیق‌شده این سند هنوز به بانک وارد نشده است.",
@@ -1238,7 +1250,7 @@ private fun LawDetail(law: Law, isSaved: Boolean, onBack: () -> Unit, onSave: ()
             } else {
                 item {
                     Text(
-                        law.fullText,
+                        displayFullText,
                         color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 14.sp,
                         lineHeight = 27.sp,
