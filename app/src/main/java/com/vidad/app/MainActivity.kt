@@ -543,7 +543,7 @@ private fun HomeScreen(
                 LazyRow(
                     modifier = Modifier.fillMaxWidth(),
                     contentPadding = PaddingValues(horizontal = 1.dp, vertical = 5.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
                     items(legalWebsites) { site ->
                         LegalWebsiteTile(site, compact = true) {
@@ -561,21 +561,21 @@ private data class LegalWebsite(val name: String, val url: String, val domain: S
 
 private val legalWebsites = listOf(
     LegalWebsite("سامانه ملی قوانین", "https://qavanin.ir", "qavanin.ir", "ق"),
+    LegalWebsite("پایگاه ملی قوانین", "https://dotic.ir", "dotic.ir", "د"),
     LegalWebsite("روزنامه رسمی", "https://rrk.ir", "rrk.ir", "ر"),
     LegalWebsite("سامانه ملی آرای قضایی", "https://ara.jri.ac.ir", "ara.jri.ac.ir", "آ"),
     LegalWebsite("مرکز پژوهش‌های مجلس", "https://rc.majlis.ir/fa", "rc.majlis.ir", "م"),
     LegalWebsite("درگاه خدمات قضایی", "https://adliran.ir", "adliran.ir", "ث"),
-    LegalWebsite("پایگاه ملی قوانین", "https://dotic.ir", "dotic.ir", "د"),
-    LegalWebsite("SID", "https://sid.ir", "sid.ir", "س"),
-    LegalWebsite("نورمگز", "https://noormags.ir", "noormags.ir", "ن"),
-    LegalWebsite("مگیران", "https://magiran.com", "magiran.com", "م")
+    LegalWebsite("پایگاه اطلاعات علمی SID", "https://sid.ir", "sid.ir", "س"),
+    LegalWebsite("نورمگز", "https://www.noormags.ir", "noormags.ir", "ن"),
+    LegalWebsite("مگیران", "https://www.magiran.com", "magiran.com", "م")
 )
 
 @Composable
 private fun LegalWebsiteTile(site: LegalWebsite, compact: Boolean = false, onClick: () -> Unit) {
     Card(
         onClick = onClick,
-        modifier = (if (compact) Modifier.width(64.dp) else Modifier.fillMaxWidth()).height(142.dp),
+        modifier = (if (compact) Modifier.width(66.dp) else Modifier.fillMaxWidth()).height(142.dp),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
