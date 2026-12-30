@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -59,7 +60,37 @@ private val Canvas = Color(0xFFF1F4ED)
 private val Ink = Color(0xFF1E281B)
 private val Muted = Color(0xFF788174)
 private val Line = Color(0xFFE2E8DC)
-private val PersianSerif = FontFamily.Serif
+private val IranSansX = FontFamily(
+    Font(R.font.iransansx_thin, FontWeight.Thin),
+    Font(R.font.iransansx_ultralight, FontWeight.ExtraLight),
+    Font(R.font.iransansx_light, FontWeight.Light),
+    Font(R.font.iransansx_regular, FontWeight.Normal),
+    Font(R.font.iransansx_medium, FontWeight.Medium),
+    Font(R.font.iransansx_demibold, FontWeight.SemiBold),
+    Font(R.font.iransansx_bold, FontWeight.Bold),
+    Font(R.font.iransansx_extrabold, FontWeight.ExtraBold),
+    Font(R.font.iransansx_black, FontWeight.Black),
+    Font(R.font.iransansx_heavy, FontWeight(950))
+)
+private val VidadTypography = Typography().let { t ->
+    Typography(
+        displayLarge = t.displayLarge.copy(fontFamily = IranSansX),
+        displayMedium = t.displayMedium.copy(fontFamily = IranSansX),
+        displaySmall = t.displaySmall.copy(fontFamily = IranSansX),
+        headlineLarge = t.headlineLarge.copy(fontFamily = IranSansX),
+        headlineMedium = t.headlineMedium.copy(fontFamily = IranSansX),
+        headlineSmall = t.headlineSmall.copy(fontFamily = IranSansX),
+        titleLarge = t.titleLarge.copy(fontFamily = IranSansX),
+        titleMedium = t.titleMedium.copy(fontFamily = IranSansX),
+        titleSmall = t.titleSmall.copy(fontFamily = IranSansX),
+        bodyLarge = t.bodyLarge.copy(fontFamily = IranSansX),
+        bodyMedium = t.bodyMedium.copy(fontFamily = IranSansX),
+        bodySmall = t.bodySmall.copy(fontFamily = IranSansX),
+        labelLarge = t.labelLarge.copy(fontFamily = IranSansX),
+        labelMedium = t.labelMedium.copy(fontFamily = IranSansX),
+        labelSmall = t.labelSmall.copy(fontFamily = IranSansX)
+    )
+}
 
 private data class Law(val title: String, val category: String, val description: String, val tag: String, val sourceUrl: String? = null, val sourceLabel: String? = null, val sourceNote: String? = null, val fullText: String = "", val relatedRulings: List<Pair<String, String>> = emptyList())
 private data class LawCategory(val title: String, val subtitle: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
@@ -276,10 +307,10 @@ fun VidadApp() {
     ) else lightColorScheme(
         primary = Forest, onPrimary = Color.White, secondary = Gold,
         background = background, surface = surface, onSurface = ink
-    )) {
+    ), typography = VidadTypography) {
         CompositionLocalProvider(
             LocalLayoutDirection provides LayoutDirection.Rtl,
-            LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = PersianSerif)
+            LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = IranSansX)
         ) {
             ModalNavigationDrawer(
                 drawerState = drawerState,
