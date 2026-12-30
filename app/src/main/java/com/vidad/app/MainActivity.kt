@@ -1,6 +1,8 @@
 package com.vidad.app
 
 import android.os.Bundle
+import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -27,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import coil.compose.AsyncImage
 import androidx.compose.runtime.*
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import kotlinx.coroutines.launch
@@ -212,8 +215,10 @@ fun VidadApp() {
                                         preferences.edit().putBoolean("dark_mode", darkMode).apply()
                                     },
                                     onBank = { screen = "bank"; category = null; query = "" },
-                                    onModule = { screen = it }
+                                    onModule = { screen = it },
+                                    onWebsites = { screen = "websites" }
                                 )
+                                screen == "websites" -> WebsiteDirectoryScreen()
                                 screen == "bank" || screen == "saved" -> BankScreen(
                                     query = query,
                                     onQuery = { query = it },
@@ -442,9 +447,11 @@ private fun HomeScreen(
     onMenu: () -> Unit,
     onToggleTheme: () -> Unit,
     onBank: () -> Unit,
-    onModule: (String) -> Unit
+    onModule: (String) -> Unit,
+    onWebsites: () -> Unit
 ) {
     var showAll by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
     val tiles = listOf(
         HomeTileData("بانک قانون", Icons.Default.Gavel, Color(0xFF47734A), "bank"),
         HomeTileData("آراء وحدت رویه", Icons.Default.AccountBalance, Color(0xFF526D91), "precedents"),
@@ -526,10 +533,63 @@ private fun HomeScreen(
                     Text(if (showAll) "نمایش کمتر" else "نمایش بیشتر", fontWeight = FontWeight.Bold, fontSize = 12.sp)
                 }
             }
+            item {
+                Row(Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = onWebsites, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp)) { Text("مشاهده بیشتر", fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+                    Spacer(Modifier.weight(1f))
+                    Text("سایت‌های حقوقی", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
+                    Spacer(Modifier.width(5.dp))
+                    Icon(Icons.Default.Language, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                }
+                androidx.compose.foundation.lazy.grid.LazyVerticalGrid(columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(3), modifier = Modifier.fillMaxWidth().height(3 * 142.dp + 2 * 10.dp), userScrollEnabled = false, horizontalArrangement = Arrangement.spacedBy(9.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(legalWebsites) { site -> LegalWebsiteTile(site) { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(site.url))) } }
+                }
+            }
         }
     }
 }
 
+private data class LegalWebsite(val name: String, val url: String, val domain: String, val mark: String)
+
+private val legalWebsites = listOf(
+    LegalWebsite("سامانه ملی قوانین", "https://qavanin.ir", "qavanin.ir", "ق"),
+    LegalWebsite("پایگاه ملی قوانین", "https://dotic.ir", "dotic.ir", "د"),
+    LegalWebsite("روزنامه رسمی", "https://rrk.ir", "rrk.ir", "ر"),
+    LegalWebsite("سامانه ملی آرای قضایی", "https://ara.jri.ac.ir", "ara.jri.ac.ir", "آ"),
+    LegalWebsite("مرکز پژوهش‌های مجلس", "https://rc.majlis.ir/fa", "rc.majlis.ir", "م"),
+    LegalWebsite("پرتال جامع قوه قضاییه", "https://www.dadiran.ir", "dadiran.ir", "ق"),
+    LegalWebsite("درگاه خدمات قضایی", "https://adliran.ir", "adliran.ir", "ث"),
+    LegalWebsite("کانون وکلای مرکز", "https://icbar.ir", "icbar.ir", "و"),
+    LegalWebsite("سازمان ثبت اسناد", "https://ssaa.ir", "ssaa.ir", "ث")
+)
+
+@Composable
+private fun LegalWebsiteTile(site: LegalWebsite, onClick: () -> Unit) {
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth().height(142.dp), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 5.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween) {
+            Box(Modifier.size(58.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = .08f), RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
+                AsyncImage(model = "https://www.google.com/s2/favicons?domain=" + site.domain + "&sz=128", contentDescription = "لوگوی " + site.name, modifier = Modifier.size(38.dp))
+                Text(site.mark, color = MaterialTheme.colorScheme.primary, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
+            }
+            Text(site.name, color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 15.sp)
+        }
+    }
+}
+
+@Composable
+private fun WebsiteDirectoryScreen() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.Language, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(25.dp))
+            Spacer(Modifier.width(9.dp))
+            Text("سایت‌های حقوقی", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
+        }
+        androidx.compose.foundation.lazy.grid.LazyVerticalGrid(columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(3), modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 13.dp, end = 13.dp, top = 5.dp, bottom = 22.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(legalWebsites) { site -> LegalWebsiteTile(site) { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(site.url))) } }
+        }
+    }
+}
 private data class HomeTileData(
     val title: String,
     val icon: androidx.compose.ui.graphics.vector.ImageVector,
@@ -587,7 +647,7 @@ private fun NeumorphicHomeTile(tile: HomeTileData, darkMode: Boolean, onClick: (
             ) {
                 Box(
                     Modifier
-                        .size(62.dp)
+                        .size(68.dp)
                         .shadow(5.dp, RoundedCornerShape(18.dp), clip = false)
                         .background(
                             Brush.linearGradient(
@@ -604,7 +664,7 @@ private fun NeumorphicHomeTile(tile: HomeTileData, darkMode: Boolean, onClick: (
                         tile.icon,
                         null,
                         tint = if (darkMode) tile.accent.copy(alpha = .98f) else tile.accent,
-                        modifier = Modifier.size(35.dp)
+                        modifier = Modifier.size(42.dp)
                     )
                 }
                 Text(
