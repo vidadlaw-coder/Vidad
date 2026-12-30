@@ -133,10 +133,14 @@ fun VidadApp() {
         }
     }
 
-    val background = if (darkMode) Color(0xFF171D17) else Canvas
-    val surface = if (darkMode) Color(0xFF222B22) else Color(0xFFF7F9F4)
-    val ink = if (darkMode) Color(0xFFE7EDE3) else Ink
-    val muted = if (darkMode) Color(0xFFA8B2A3) else Muted
+    val backgroundTarget = if (darkMode) Color(0xFF171D17) else Canvas
+    val surfaceTarget = if (darkMode) Color(0xFF222B22) else Color(0xFFF7F9F4)
+    val inkTarget = if (darkMode) Color(0xFFE7EDE3) else Ink
+    val mutedTarget = if (darkMode) Color(0xFFA8B2A3) else Muted
+    val background by animateColorAsState(backgroundTarget, animationSpec = androidx.compose.animation.core.tween(420), label = "theme_background")
+    val surface by animateColorAsState(surfaceTarget, animationSpec = androidx.compose.animation.core.tween(420), label = "theme_surface")
+    val ink by animateColorAsState(inkTarget, animationSpec = androidx.compose.animation.core.tween(420), label = "theme_text")
+    val muted by animateColorAsState(mutedTarget, animationSpec = androidx.compose.animation.core.tween(420), label = "theme_muted")
 
     MaterialTheme(colorScheme = if (darkMode) darkColorScheme(
         primary = Color(0xFF9AB77D), onPrimary = Color(0xFF182313),
@@ -444,7 +448,22 @@ private fun HomeScreen(
             }
             Spacer(Modifier.weight(1f))
             IconButton(onClick = onToggleTheme) {
-                Icon(if (darkMode) Icons.Default.LightMode else Icons.Default.DarkMode, contentDescription = if (darkMode) "حالت روز" else "حالت شب", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+                AnimatedContent(
+                    targetState = darkMode,
+                    transitionSpec = {
+                        (fadeIn(animationSpec = androidx.compose.animation.core.tween(180)) +
+                            scaleIn(initialScale = 0.65f, animationSpec = androidx.compose.animation.core.tween(260)))
+                            .togetherWith(fadeOut(animationSpec = androidx.compose.animation.core.tween(140)))
+                    },
+                    label = "theme_toggle_icon"
+                ) { isDark ->
+                    Icon(
+                        if (isDark) Icons.Default.LightMode else Icons.Default.DarkMode,
+                        contentDescription = if (isDark) "حالت روز" else "حالت شب",
+                        tint = if (isDark) Color(0xFFE8C75A) else Color(0xFF365D28),
+                        modifier = Modifier.size(30.dp)
+                    )
+                }
             }
         }
         LazyColumn(
@@ -471,7 +490,7 @@ private fun HomeScreen(
             item {
                 androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
                     columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(3),
-                    modifier = Modifier.fillMaxWidth().height(if (showAll) 126.dp * 4 + 10.dp * 3 else 126.dp * 2 + 10.dp),
+                    modifier = Modifier.fillMaxWidth().height(if (showAll) 136.dp * 4 + 10.dp * 3 else 136.dp * 2 + 10.dp),
                     userScrollEnabled = false,
                     horizontalArrangement = Arrangement.spacedBy(9.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -516,7 +535,7 @@ private fun NeumorphicHomeTile(tile: HomeTileData, darkMode: Boolean, onClick: (
         interactionSource = pressed,
         modifier = Modifier
             .fillMaxWidth()
-            .height(126.dp)
+            .height(136.dp)
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .shadow(elevation, RoundedCornerShape(22.dp), clip = false),
         shape = RoundedCornerShape(22.dp),
@@ -551,7 +570,7 @@ private fun NeumorphicHomeTile(tile: HomeTileData, darkMode: Boolean, onClick: (
             ) {
                 Box(
                     Modifier
-                        .size(55.dp)
+                        .size(62.dp)
                         .shadow(5.dp, RoundedCornerShape(18.dp), clip = false)
                         .background(
                             Brush.linearGradient(
@@ -564,16 +583,21 @@ private fun NeumorphicHomeTile(tile: HomeTileData, darkMode: Boolean, onClick: (
                         ),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(tile.icon, null, tint = tile.accent, modifier = Modifier.size(28.dp))
+                    Icon(
+                        tile.icon,
+                        null,
+                        tint = if (darkMode) tile.accent.copy(alpha = .98f) else tile.accent,
+                        modifier = Modifier.size(35.dp)
+                    )
                 }
                 Text(
                     tile.title,
                     color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = 11.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
                     maxLines = 2,
-                    lineHeight = 14.sp
+                    lineHeight = 17.sp
                 )
             }
         }
