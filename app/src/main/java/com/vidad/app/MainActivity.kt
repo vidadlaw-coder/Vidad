@@ -210,7 +210,7 @@ fun VidadApp() {
                                 )
                                 screen == "home" -> HomeScreen(
                                     darkMode = darkMode,
-                                    onMenu = { scope.launch { drawerState.open() } },
+                                    onMenu = { },
                                     onToggleTheme = {
                                         darkMode = !darkMode
                                         preferences.edit().putBoolean("dark_mode", darkMode).apply()
@@ -219,7 +219,7 @@ fun VidadApp() {
                                     onModule = { screen = it },
                                     onWebsites = { screen = "websites" }
                                 )
-                                screen == "websites" -> WebsiteDirectoryScreen()
+                                screen == "websites" -> WebsiteDirectoryScreen()\n                                screen == "profile" -> ProfileScreen(onNavigate = { screen = it })\n                                screen == "legal_figures" -> ModuleScreen(screen = "legal_figures", onBack = { screen = "home" })
                                 screen == "bank" || screen == "saved" -> BankScreen(
                                     query = query,
                                     onQuery = { query = it },
@@ -316,28 +316,123 @@ private fun VidadDrawer(darkMode: Boolean, onNavigate: (String) -> Unit) {
 }
 
 @Composable
-private fun MainNavigationBar(current: String, onSelect: (String) -> Unit) {
-    val items = listOf(
+private fun MainNavigationBar(current: String, darkMode: Boolean, onSelect: (String) -> Unit) {
+    val routes = listOf(
+        Triple("profile", "پروفایل", Icons.Default.Person),
         Triple("home", "خانه", Icons.Default.Home),
-        Triple("bank", "قوانین", Icons.Default.MenuBook),
-        Triple("notes", "جزوات", Icons.Default.Description),
-        Triple("library", "کتابخانه", Icons.Default.LocalLibrary)
+        Triple("legal_figures", "مشاهیر حقوقی", Icons.Default.Gavel)
     )
-    NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 4.dp) {
-        items.forEach { (route, label, icon) ->
-            NavigationBarItem(
-                selected = current == route || (current == "saved" && route == "bank"),
-                onClick = { onSelect(route) },
-                icon = { Icon(icon, contentDescription = label) },
-                label = { Text(label, fontSize = 11.sp, fontWeight = FontWeight.SemiBold) },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = Forest,
-                    selectedTextColor = Forest,
-                    indicatorColor = Color(0xFFE7EDE1),
-                    unselectedIconColor = Muted,
-                    unselectedTextColor = Muted
+    val selectedIndex = routes.indexOfFirst { it.first == current }.let { if (it < 0) 1 else it }
+    val indicatorColor = if (darkMode) Color.White else Forest
+    val barColor = if (darkMode) Color(0xFF2D3C2D).copy(alpha = .82f) else Color.White.copy(alpha = .78f)
+    BoxWithConstraints(
+        Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 5.dp, bottom = 12.dp)
+            .height(70.dp)
+            .shadow(16.dp, RoundedCornerShape(50), clip = false)
+            .background(barColor, RoundedCornerShape(50))
+    ) {
+        val segment = maxWidth / 3
+        val targetX = segment * (2 - selectedIndex) + (segment - 52.dp) / 2
+        val animatedX by animateDpAsState(targetX, animationSpec = androidx.compose.animation.core.spring(dampingRatio = .72f, stiffness = 360f), label = "glass_nav_indicator")
+        Box(
+            Modifier.offset(x = animatedX, y = 9.dp).size(52.dp)
+                .background(indicatorColor, CircleShape)
+        )
+        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+            routes.forEachIndexed { index, (route, label, icon) ->
+                val selected = selectedIndex == index
+                val iconTint by animateColorAsState(
+                    if (selected) (if (darkMode) ForestDark else Color.White) else (if (darkMode) Color.White.copy(alpha = .78f) else Forest.copy(alpha = .78f)),
+                    animationSpec = androidx.compose.animation.core.tween(240), label = "nav_icon_tint"
                 )
-            )
+                Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                    androidx.compose.foundation.clickable { onSelect(route) }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Icon(icon, contentDescription = label, tint = iconTint, modifier = Modifier.size(if (selected) 26.dp else 23.dp))
+                        Text(label, color = if (selected) (if (darkMode) ForestDark else Forest) else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium, maxLines = 1)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProfileScreen(onNavigate: (String) -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val prefs = remember { context.getSharedPreferences("vidad_profile", android.content.Context.MODE_PRIVATE) }
+    var firstName by remember { mutableStateOf(prefs.getString("first_name", "").orEmpty()) }
+    var lastName by remember { mutableStateOf(prefs.getString("last_name", "").orEmpty()) }
+    var phone by remember { mutableStateOf(prefs.getString("phone", "").orEmpty()) }
+    var email by remember { mutableStateOf(prefs.getString("email", "").orEmpty()) }
+    var photoUri by remember { mutableStateOf(prefs.getString("photo_uri", "").orEmpty()) }
+    val photoPicker = androidx.activity.compose.rememberLauncherForActivityResult(
+        contract = androidx.activity.result.contract.ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) {
+            photoUri = uri.toString()
+            prefs.edit().putString("photo_uri", photoUri).apply()
+        }
+    }
+    val entries = listOf(
+        Triple("account", "حساب کاربری", Icons.Default.AccountCircle),
+        Triple("recent", "مطالعات اخیر", Icons.Default.History),
+        Triple("saved", "نشان‌شده‌ها", Icons.Default.Bookmarks),
+        Triple("faq", "سؤالات متداول", Icons.Default.HelpOutline),
+        Triple("feedback", "انتقادات و پیشنهادات", Icons.Default.Feedback),
+        Triple("contact", "ارتباط با ما", Icons.Default.ContactSupport),
+        Triple("about", "درباره ما", Icons.Default.Info)
+    )
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(13.dp)
+    ) {
+        item {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                    Text(if (firstName.isBlank() && lastName.isBlank()) "نام و نام خانوادگی" else "$firstName $lastName".trim(), color = MaterialTheme.colorScheme.onSurface, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(phone.ifBlank { email.ifBlank { "اطلاعات تماس ثبت نشده" } }, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                }
+                androidx.compose.foundation.clickable { photoPicker.launch("image/*") }
+                Box(Modifier.size(76.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = .12f), CircleShape), contentAlignment = Alignment.Center) {
+                    if (photoUri.isNotBlank()) AsyncImage(model = Uri.parse(photoUri), contentDescription = "تصویر پروفایل", modifier = Modifier.fillMaxSize())
+                    else Icon(Icons.Default.AddAPhoto, "انتخاب تصویر پروفایل", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
+                }
+            }
+        }
+        item {
+            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Text("اطلاعات پروفایل", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    OutlinedTextField(firstName, { firstName = it }, modifier = Modifier.fillMaxWidth(), label = { Text("نام") }, singleLine = true)
+                    OutlinedTextField(lastName, { lastName = it }, modifier = Modifier.fillMaxWidth(), label = { Text("نام خانوادگی") }, singleLine = true)
+                    OutlinedTextField(phone, { phone = it }, modifier = Modifier.fillMaxWidth(), label = { Text("شماره تماس") }, singleLine = true)
+                    OutlinedTextField(email, { email = it }, modifier = Modifier.fillMaxWidth(), label = { Text("ایمیل") }, singleLine = true)
+                    Button(onClick = {
+                        prefs.edit().putString("first_name", firstName).putString("last_name", lastName)
+                            .putString("phone", phone).putString("email", email).apply()
+                        Toast.makeText(context, "اطلاعات پروفایل ذخیره شد", Toast.LENGTH_SHORT).show()
+                    }, modifier = Modifier.fillMaxWidth()) { Text("ذخیره اطلاعات") }
+                }
+            }
+        }
+        item { SectionHeading("دسترسی‌های پروفایل", "همه گزینه‌های منوی قبلی در این بخش") }
+        items(entries.chunked(2)) { pair ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                pair.forEach { (route, label, icon) ->
+                    Card(onClick = { onNavigate(route) }, modifier = Modifier.weight(1f).height(112.dp), shape = RoundedCornerShape(19.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
+                        Column(Modifier.fillMaxSize().padding(9.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                            Box(Modifier.size(43.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = .10f), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+                                Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+                            }
+                            Spacer(Modifier.height(7.dp))
+                            Text(label, color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                        }
+                    }
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
         }
     }
 }
@@ -352,7 +447,7 @@ private fun ModuleScreen(screen: String, onBack: () -> Unit) {
         "sessions" -> "نشست‌های قضایی"
         "terminology" -> "ترمینولوژی حقوقی"
         "calculators" -> "محاسبات حقوقی"
-        "lawyer" -> "دستیار وکیل"
+        "lawyer" -> "دستیار وکیل"\n        "legal_figures" -> "مشاهیر حقوقی"
         else -> "بخش‌های ویداد"
     }
     val description = when (screen) {
@@ -363,7 +458,7 @@ private fun ModuleScreen(screen: String, onBack: () -> Unit) {
         "sessions" -> "نشست‌ها و دیدگاه‌های قضایی"
         "terminology" -> "واژه‌نامه و اصطلاحات تخصصی حقوق"
         "calculators" -> "ابزارهای محاسباتی و کاربردی حقوقی"
-        "lawyer" -> "فضای مدیریت امور و یادداشت‌های حقوقی"
+        "lawyer" -> "فضای مدیریت امور و یادداشت‌های حقوقی"\n        "legal_figures" -> "چهره‌های اثرگذار در اندیشه و دانش حقوقی"
         else -> "دسترسی به امکانات تخصصی ویداد"
     }
     val sections = when (screen) {
@@ -374,7 +469,7 @@ private fun ModuleScreen(screen: String, onBack: () -> Unit) {
         "sessions" -> listOf("جست‌وجوی نشست‌ها", "دسته‌بندی موضوعی", "نشست‌های منتخب")
         "terminology" -> listOf("جست‌وجوی اصطلاح", "موضوعات تخصصی", "واژگان نشان‌شده")
         "calculators" -> listOf("محاسبه مهریه", "محاسبه دیه", "محاسبه ارث", "خسارت تأخیر تأدیه")
-        "lawyer" -> listOf("یادداشت‌ها", "یادآورها", "پرونده‌ها", "موارد ذخیره‌شده")
+        "lawyer" -> listOf("یادداشت‌ها", "یادآورها", "پرونده‌ها", "موارد ذخیره‌شده")\n        "legal_figures" -> listOf("فقها و حقوقدانان ایرانی", "اندیشمندان حقوق عمومی", "حقوقدانان معاصر")
         else -> emptyList()
     }
     Column(Modifier.fillMaxSize()) {
@@ -472,15 +567,6 @@ private fun HomeScreen(
             Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onMenu) {
-                Icon(Icons.Default.Menu, contentDescription = "باز کردن منو", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(27.dp))
-            }
-            Spacer(Modifier.weight(1f))
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                Text("ویداد", color = MaterialTheme.colorScheme.onSurface, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                Text("دانش حقوقی، دسترسی روشن", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
-            }
-            Spacer(Modifier.weight(1f))
             IconButton(onClick = onToggleTheme) {
                 AnimatedContent(
                     targetState = darkMode,
@@ -499,6 +585,13 @@ private fun HomeScreen(
                     )
                 }
             }
+            Spacer(Modifier.weight(1f))
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                Text("ویداد", color = MaterialTheme.colorScheme.onSurface, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                Text("دانش حقوقی، دسترسی روشن", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+            }
+            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.width(48.dp))
         }
         LazyColumn(
             modifier = Modifier.weight(1f),
