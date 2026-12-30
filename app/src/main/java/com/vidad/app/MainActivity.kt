@@ -82,7 +82,7 @@ private val lawCategories = listOf(
  LawCategory("قوانین متفرقه","قوانین مستقل و فاقد دسته تخصصی مشخص",Icons.Default.FolderOpen)
 )
 
-private val laws = listOf(
+private val laws: List<Law> = listOf(
  Law("قانون اساسی جمهوری اسلامی ایران","حقوق اساسی و عمومی","اصول بنیادین نظام سیاسی و حقوق ملت","مصوب ۱۳۵۸؛ بازنگری ۱۳۶۸", sourceUrl = "https://qavanin.ir/Law/PrintText/?IDS=6623702055317218729&font=", sourceLabel = "سامانه ملی قوانین و مقررات", sourceNote = "پیوند متن قانون اساسی در سامانه قوانین؛ نسخه جاری با بازنگری ۱۳۶۸."),
  Law("قانون اساسی ایالات متحده آمریکا","حقوق اساسی و عمومی","متن اصلی انگلیسی؛ سند بنیادین ساختار حکومت فدرال و تفکیک قوا","مصوب ۱۷۸۷؛ لازم‌الاجرا از ۱۷۸۹", sourceUrl = "https://www.archives.gov/founding-docs/constitution-transcript", sourceLabel = "آرشیو ملی آمریکا", sourceNote = "ترانویسی سند اصلی ۱۷۸۷ است. اصلاحیه‌های اول تا دهم و یازدهم تا بیست‌وهفتم در دو مدخل جداگانه آمده‌اند."),
  Law("قانون اساسی جمهوری پنجم فرانسه","حقوق اساسی و عمومی","متن رسمی فرانسویِ قانون اساسی جمهوری پنجم، در نسخه تجمیعی جاری","مصوب ۴ اکتبر ۱۹۵۸؛ اصلاحات بعدی", sourceUrl = "https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000571356", sourceLabel = "Légifrance ـ پایگاه رسمی حقوق فرانسه", sourceNote = "نسخه تجمیعی قانون اساسی ۱۹۵۸. اسناد دارای ارزش قانون اساسی که در مقدمه به آن‌ها ارجاع شده، جداگانه ثبت شده‌اند.") ,
@@ -1023,7 +1023,7 @@ private fun BankScreen(
     saved: Set<String>, onSave: (Law) -> Unit,
     onOpen: (Law) -> Unit, onBack: () -> Unit
 ) {
-    val visible = laws.filter {
+    val visible: List<Law> = laws.filter {
         (!showSavedOnly || it.title in saved) &&
             (category == null || it.category == category) &&
             (query.isBlank() || it.title.contains(query.trim(), true) ||
