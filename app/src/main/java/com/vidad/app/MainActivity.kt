@@ -575,7 +575,7 @@ private val legalWebsites = listOf(
 private fun LegalWebsiteTile(site: LegalWebsite, compact: Boolean = false, onClick: () -> Unit) {
     Card(
         onClick = onClick,
-        modifier = (if (compact) Modifier.width(66.dp) else Modifier.fillMaxWidth()).height(142.dp),
+        modifier = (if (compact) Modifier.width(64.dp) else Modifier.fillMaxWidth()).height(142.dp),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
