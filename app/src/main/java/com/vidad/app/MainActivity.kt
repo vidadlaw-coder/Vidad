@@ -21,7 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.text.LocalTextStyle
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -97,29 +97,42 @@ fun VidadApp() {
             LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = PersianSerif)
         ) {
             Surface(Modifier.fillMaxSize(), color = Canvas) {
-                when {
-                    selectedLaw != null -> LawDetail(
-                        selectedLaw!!, selectedLaw!!.title in saved,
-                        onBack = { selectedLaw = null },
-                        onSave = {
-                            val title = selectedLaw!!.title
-                            saved = if (title in saved) saved - title else saved + title
+                Column(Modifier.fillMaxSize()) {
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                        when {
+                            selectedLaw != null -> LawDetail(
+                                selectedLaw!!, selectedLaw!!.title in saved,
+                                onBack = { selectedLaw = null },
+                                onSave = {
+                                    val title = selectedLaw!!.title
+                                    saved = if (title in saved) saved - title else saved + title
+                                }
+                            )
+                            screen == "home" -> HomeScreen(
+                                savedCount = saved.size,
+                                onBank = { screen = "bank"; category = null; query = "" },
+                                onSaved = { screen = "saved" },
+                                onModule = { screen = it }
+                            )
+                            screen == "bank" || screen == "saved" -> BankScreen(
+                                query = query,
+                                onQuery = { query = it },
+                                category = category,
+                                onCategory = { category = it },
+                                saved = if (screen == "saved") saved else saved,
+                                onSave = { law -> saved = if (law.title in saved) saved - law.title else saved + law.title },
+                                onOpen = { selectedLaw = it },
+                                onBack = { screen = "home"; category = null; query = "" }
+                            )
+                            else -> ModuleScreen(
+                                screen = screen,
+                                onBack = { screen = "home" }
+                            )
                         }
-                    )
-                    screen == "home" -> HomeScreen(
-                        savedCount = saved.size,
-                        onBank = { screen = "bank"; category = null; query = "" },
-                        onSaved = { screen = "bank"; category = null; query = "" }
-                    )
-                    else -> BankScreen(
-                        query = query,
-                        onQuery = { query = it },
-                        category = category,
-                        onCategory = { category = it },
-                        saved = saved,
-                        onSave = { law -> saved = if (law.title in saved) saved - law.title else saved + law.title },
-                        onOpen = { selectedLaw = it },
-                        onBack = { screen = "home"; category = null; query = "" }
+                    }
+                    if (selectedLaw == null) MainNavigationBar(
+                        current = screen,
+                        onSelect = { screen = it; category = null; query = "" }
                     )
                 }
             }
@@ -128,61 +141,243 @@ fun VidadApp() {
 }
 
 @Composable
-private fun HomeScreen(savedCount: Int, onBank: () -> Unit, onSaved: () -> Unit) {
+private fun MainNavigationBar(current: String, onSelect: (String) -> Unit) {
+    val items = listOf(
+        Triple("home", "خانه", Icons.Default.Home),
+        Triple("bank", "قوانین", Icons.Default.MenuBook),
+        Triple("notes", "جزوات", Icons.Default.Description),
+        Triple("library", "کتابخانه", Icons.Default.LocalLibrary)
+    )
+    NavigationBar(containerColor = Color(0xFFFAFBF8), tonalElevation = 4.dp) {
+        items.forEach { (route, label, icon) ->
+            NavigationBarItem(
+                selected = current == route || (current == "saved" && route == "bank"),
+                onClick = { onSelect(route) },
+                icon = { Icon(icon, contentDescription = label) },
+                label = { Text(label, fontSize = 10.sp, fontWeight = FontWeight.Medium) },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = Forest,
+                    selectedTextColor = Forest,
+                    indicatorColor = Color(0xFFE7EDE1),
+                    unselectedIconColor = Muted,
+                    unselectedTextColor = Muted
+                )
+            )
+        }
+    }
+}
+
+@Composable
+private fun ModuleScreen(screen: String, onBack: () -> Unit) {
+    val title = when (screen) {
+        "notes" -> "جزوات"
+        "library" -> "کتابخانه"
+        "precedents" -> "آراء وحدت رویه"
+        "opinions" -> "نظریات مشورتی"
+        "sessions" -> "نشست‌های قضایی"
+        "terminology" -> "ترمینولوژی حقوقی"
+        "calculators" -> "محاسبات حقوقی"
+        "lawyer" -> "دستیار وکیل"
+        else -> "بخش‌های ویداد"
+    }
+    val description = when (screen) {
+        "notes" -> "جزوات آموزشی و درسی، مستقل از کتاب‌ها و منابع کتابخانه"
+        "library" -> "کتاب‌ها، مقاله‌ها و منابع پژوهشی حقوقی"
+        "precedents" -> "آرای وحدت رویه دیوان عالی کشور"
+        "opinions" -> "نظریات مشورتی مراجع حقوقی"
+        "sessions" -> "نشست‌ها و دیدگاه‌های قضایی"
+        "terminology" -> "واژه‌نامه و اصطلاحات تخصصی حقوق"
+        "calculators" -> "ابزارهای محاسباتی و کاربردی حقوقی"
+        "lawyer" -> "فضای مدیریت امور و یادداشت‌های حقوقی"
+        else -> "دسترسی به امکانات تخصصی ویداد"
+    }
+    val sections = when (screen) {
+        "notes" -> listOf("جزوات درسی", "جزوات آزمونی", "جزوات آموزشی", "جزوات طبقه‌بندی‌شده")
+        "library" -> listOf("کتاب‌های حقوقی", "مقاله‌های علمی", "پایان‌نامه‌ها و پژوهش‌ها", "منابع و مراجع")
+        "precedents" -> listOf("جست‌وجو در آراء", "دسته‌بندی بر اساس مرجع", "آرای نشان‌شده")
+        "opinions" -> listOf("جست‌وجوی نظریات", "دسته‌بندی موضوعی", "نظریات منتخب")
+        "sessions" -> listOf("جست‌وجوی نشست‌ها", "دسته‌بندی موضوعی", "نشست‌های منتخب")
+        "terminology" -> listOf("جست‌وجوی اصطلاح", "موضوعات تخصصی", "واژگان نشان‌شده")
+        "calculators" -> listOf("محاسبه مهریه", "محاسبه دیه", "محاسبه ارث", "خسارت تأخیر تأدیه")
+        "lawyer" -> listOf("یادداشت‌ها", "یادآورها", "پرونده‌ها", "موارد ذخیره‌شده")
+        else -> emptyList()
+    }
     Column(Modifier.fillMaxSize()) {
-        TopHeader()
+        Row(
+            Modifier.fillMaxWidth().background(ForestDark).padding(horizontal = 10.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowForward, "بازگشت", tint = Color.White) }
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                Text(title, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Text("ویداد | فضای اختصاصی این بخش", color = Color.White.copy(alpha = .7f), fontSize = 10.sp)
+            }
+            Icon(Icons.Default.FolderOpen, null, tint = Gold, modifier = Modifier.padding(horizontal = 12.dp).size(24.dp))
+        }
         LazyColumn(
-            modifier = Modifier.weight(1f),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Text("به ویداد خوش آمدی", fontSize = 25.sp, fontWeight = FontWeight.Bold, color = Ink)
-                    Text("مرجع همراه برای مطالعه و دسترسی به دانش حقوقی", fontSize = 12.sp, color = Muted)
+                Column(
+                    Modifier.fillMaxWidth().background(Forest, RoundedCornerShape(22.dp)).padding(20.dp),
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(title, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                    Text(description, color = Color.White.copy(alpha = .8f), fontSize = 11.sp, textAlign = TextAlign.End)
+                }
+            }
+            if (sections.isNotEmpty()) {
+                item { SectionHeading("دسته‌بندی‌ها", "ساختار محتوایی این بخش") }
+                items(sections) { section ->
+                    Card(
+                        onClick = {},
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(17.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFFF9FBF7)),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.ChevronLeft, null, tint = Muted)
+                            Spacer(Modifier.weight(1f))
+                            Text(section, color = Ink, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                            Spacer(Modifier.width(12.dp))
+                            Icon(Icons.Default.Folder, null, tint = Forest)
+                        }
+                    }
                 }
             }
             item {
                 Column(
-                    Modifier.fillMaxWidth().background(Forest, RoundedCornerShape(26.dp)).padding(22.dp),
-                    verticalArrangement = Arrangement.spacedBy(13.dp)
+                    Modifier.fillMaxWidth().padding(top = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    Icon(Icons.Default.Inventory2, null, tint = Muted, modifier = Modifier.size(30.dp))
+                    Text("ساختار این بخش آماده‌سازی شده است", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    Text("در این مرحله فقط بدنه و مسیرهای دسترسی طراحی می‌شوند؛ محتوا بعداً اضافه خواهد شد.", color = Muted, fontSize = 10.sp, textAlign = TextAlign.Center)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeScreen(
+    savedCount: Int,
+    onBank: () -> Unit,
+    onSaved: () -> Unit,
+    onModule: (String) -> Unit
+) {
+    Column(Modifier.fillMaxSize()) {
+        TopHeader()
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(17.dp)
+        ) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("به ویداد خوش آمدی", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Ink)
+                    Text("فضای یکپارچه مطالعه، پژوهش و دسترسی حقوقی", fontSize = 11.sp, color = Muted)
+                }
+            }
+            item {
+                Column(
+                    Modifier.fillMaxWidth().background(Forest, RoundedCornerShape(24.dp)).padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text("دانش حقوقی،\nدسترسی روشن", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, lineHeight = 32.sp)
-                            Text("قوانین را منظم‌تر پیدا کن و بخوان.", color = Color.White.copy(alpha = .78f), fontSize = 11.sp)
+                            Text("دانش حقوقی،\nهمراه تو", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold, lineHeight = 32.sp)
+                            Text("قوانین، جزوات و منابع پژوهشی در یک محیط منظم", color = Color.White.copy(alpha = .8f), fontSize = 10.sp)
                         }
-                        Box(Modifier.size(62.dp).background(Color.White.copy(alpha = .12f), CircleShape), contentAlignment = Alignment.Center) {
-                            Icon(Icons.Default.AccountBalance, null, tint = Gold, modifier = Modifier.size(34.dp))
+                        Box(Modifier.size(58.dp).background(Color.White.copy(alpha = .12f), CircleShape), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Default.AccountBalance, null, tint = Gold, modifier = Modifier.size(32.dp))
                         }
-                    }
-                    Row(Modifier.fillMaxWidth().height(2.dp), horizontalArrangement = Arrangement.End) {
-                        Box(Modifier.width(42.dp).fillMaxHeight().background(Gold, CircleShape))
                     }
                     Button(
                         onClick = onBank,
-                        modifier = Modifier.fillMaxWidth().height(48.dp),
-                        shape = RoundedCornerShape(15.dp),
+                        modifier = Modifier.fillMaxWidth().height(46.dp),
+                        shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF4F6F0), contentColor = Forest)
                     ) {
-                        Text("ورود به بانک قوانین", fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        Spacer(Modifier.width(8.dp))
-                        Icon(Icons.Default.ArrowBack, null, modifier = Modifier.size(17.dp))
+                        Text("ورود به بانک قوانین", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Spacer(Modifier.width(7.dp))
+                        Icon(Icons.Default.ArrowBack, null, modifier = Modifier.size(16.dp))
                     }
                 }
             }
-            item { SectionHeading("دسترسی سریع", "بخش‌های اصلی ویداد") }
+            item { SectionHeading("کتابخانه حقوقی ویداد", "سه فضای مستقل برای مطالعه و پژوهش") }
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    HomeTile("بانک قوانین", "جست‌وجو و دسته‌بندی", Icons.Default.MenuBook, Modifier.weight(1f), onBank)
-                    HomeTile("نشان‌شده‌ها", "$savedCount قانون ذخیره‌شده", Icons.Default.Bookmarks, Modifier.weight(1f), onSaved)
+                Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                    MainFeatureCard("بانک قوانین", "قوانین و مقررات، جست‌وجو و دسته‌بندی موضوعی", Icons.Default.Gavel, onBank)
+                    MainFeatureCard("جزوات", "جزوات درسی، آموزشی و آزمونی در بخشی مستقل", Icons.Default.Description) { onModule("notes") }
+                    MainFeatureCard("کتابخانه", "کتاب‌ها، مقاله‌ها و منابع علمی و پژوهشی", Icons.Default.LocalLibrary) { onModule("library") }
+                }
+            }
+            item { SectionHeading("ابزارها و منابع تکمیلی", "امکانات تخصصی در دسترس از صفحه اصلی") }
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        HomeTile("آراء وحدت رویه", "آرای دیوان عالی", Icons.Default.AccountBalance, Modifier.weight(1f)) { onModule("precedents") }
+                        HomeTile("نظریات مشورتی", "دیدگاه‌های حقوقی", Icons.Default.Forum, Modifier.weight(1f)) { onModule("opinions") }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        HomeTile("نشست‌های قضایی", "دیدگاه‌های قضایی", Icons.Default.Groups, Modifier.weight(1f)) { onModule("sessions") }
+                        HomeTile("ترمینولوژی", "واژه‌نامه حقوقی", Icons.Default.Translate, Modifier.weight(1f)) { onModule("terminology") }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        HomeTile("محاسبات حقوقی", "ابزارهای محاسباتی", Icons.Default.Calculate, Modifier.weight(1f)) { onModule("calculators") }
+                        HomeTile("دستیار وکیل", "یادداشت و یادآور", Icons.Default.WorkspacePremium, Modifier.weight(1f)) { onModule("lawyer") }
+                    }
                 }
             }
             item {
-                Column(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text("ویداد", color = Forest, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                    Text("پژوهش • آموزش • حقوق عمومی", color = Muted, fontSize = 10.sp)
+                Row(
+                    Modifier.fillMaxWidth().background(Color(0xFFE8EEE2), RoundedCornerShape(16.dp)).padding(15.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("$savedCount مورد", color = Forest, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.weight(1f))
+                    Text("نشان‌شده‌های من", color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                    Spacer(Modifier.width(8.dp))
+                    Icon(Icons.Default.Bookmarks, null, tint = Forest)
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MainFeatureCard(
+    title: String,
+    subtitle: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    onClick: () -> Unit
+) {
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(19.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFF9FBF7)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp, pressedElevation = 1.dp)
+    ) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.ChevronLeft, null, tint = Muted)
+            Spacer(Modifier.weight(1f))
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(title, color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text(subtitle, color = Muted, fontSize = 10.sp)
+            }
+            Spacer(Modifier.width(13.dp))
+            Box(Modifier.size(45.dp).background(Color(0xFFE8EEE2), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = Forest, modifier = Modifier.size(23.dp))
             }
         }
     }
