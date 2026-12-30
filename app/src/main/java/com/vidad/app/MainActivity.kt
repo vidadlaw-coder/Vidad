@@ -1056,7 +1056,8 @@ private fun BankScreen(
         (!showSavedOnly || it.title in saved) &&
             (category == null || it.category == category) &&
             (query.isBlank() || it.title.contains(query.trim(), true) ||
-                it.description.contains(query.trim(), true) || it.category.contains(query.trim(), true))
+                it.description.contains(query.trim(), true) || it.category.contains(query.trim(), true) ||
+                it.fullText.contains(query.trim(), true))
     }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().background(ForestDark).padding(horizontal = 10.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
