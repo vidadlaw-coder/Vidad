@@ -1035,6 +1035,7 @@ private fun HomeScreen(
                     modifier = Modifier.size(46.dp)
                 )
             }
+            IconButton(onClick = onMenu) { Icon(Icons.Default.Menu, contentDescription = "منوی برنامه", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(26.dp)) }
             Spacer(Modifier.weight(1f))
         }
         LazyColumn(
