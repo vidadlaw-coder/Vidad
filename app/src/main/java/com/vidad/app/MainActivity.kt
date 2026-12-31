@@ -846,7 +846,7 @@ private fun HomeScreen(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 Text("ویداد", color = MaterialTheme.colorScheme.onSurface, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                 Image(
-                    painter = painterResource(id = R.drawable.vidad_app_icon),
+                    painter = painterResource(id = R.drawable.law_app_icon),
                     contentDescription = "نشان ویداد",
                     modifier = Modifier.size(46.dp)
                 )
@@ -870,7 +870,7 @@ private fun HomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     Image(
-                        painter = painterResource(id = R.drawable.vidad_app_icon),
+                        painter = painterResource(id = R.drawable.law_app_icon),
                         contentDescription = "نشان رسمی ویداد",
                         modifier = Modifier.size(92.dp)
                     )
