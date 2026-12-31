@@ -807,7 +807,7 @@ private fun LegalFiguresSelectionScreen(category: String, onBack: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(figures) { figure ->
-                    Card(onClick = { selected = figure }, modifier = Modifier.fillMaxWidth().aspectRatio(.92f), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(3.dp)) {
+                    Card(onClick = { selected = figure }, modifier = Modifier.fillMaxWidth().aspectRatio(.82f), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(3.dp)) {
                         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                             AsyncImage(model = figure.image, contentDescription = figure.name, modifier = Modifier.fillMaxWidth().aspectRatio(1f), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
                             Text(figure.name, modifier = Modifier.fillMaxWidth().padding(10.dp), color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
