@@ -575,7 +575,82 @@ private fun ProfileScreen(onNavigate: (String) -> Unit) {
 }
 
 @Composable
+private fun LegalCalculatorsScreen(onBack: () -> Unit) {
+    val tools = listOf("مهریه به نرخ روز", "محاسبه دیه", "محاسبه سهم‌الارث", "خسارت تأخیر تأدیه")
+    var selected by remember { mutableStateOf<String?>(null) }
+    var amount by remember { mutableStateOf("") }
+    var baseIndex by remember { mutableStateOf("") }
+    var currentIndex by remember { mutableStateOf("") }
+    var numerator by remember { mutableStateOf("") }
+    var denominator by remember { mutableStateOf("") }
+    val a = amount.toDoubleOrNull(); val b = baseIndex.toDoubleOrNull(); val c = currentIndex.toDoubleOrNull()
+    val n = numerator.toDoubleOrNull(); val d = denominator.toDoubleOrNull()
+    val result = when (selected) {
+        "مهریه به نرخ روز" -> if (a != null && b != null && c != null && b > 0) a * c / b else null
+        "محاسبه دیه", "محاسبه سهم‌الارث" -> if (a != null && n != null && d != null && d > 0) a * n / d else null
+        "خسارت تأخیر تأدیه" -> if (a != null && b != null && c != null && b > 0) a * (c / b - 1.0) else null
+        else -> null
+    }
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().background(ForestDark).padding(horizontal = 10.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { if (selected != null) selected = null else onBack() }) { Icon(Icons.Default.ArrowForward, "بازگشت", tint = Color.White) }
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                Text("ماشین‌حساب حقوقی", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Text(selected ?: "ابزار محاسباتی مستقل", color = Color.White.copy(alpha = .72f), fontSize = 11.sp)
+            }
+            Icon(Icons.Default.Calculate, null, tint = Gold, modifier = Modifier.padding(horizontal = 12.dp).size(25.dp))
+        }
+        if (selected == null) {
+            androidx.compose.foundation.lazy.grid.LazyVerticalGrid(columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(2), modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), horizontalArrangement = Arrangement.spacedBy(13.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                items(tools) { tool ->
+                    Card(onClick = { selected = tool; amount = ""; baseIndex = ""; currentIndex = ""; numerator = ""; denominator = "" }, modifier = Modifier.fillMaxWidth().aspectRatio(1f), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(4.dp)) {
+                        Column(Modifier.fillMaxSize().padding(13.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                            Icon(Icons.Default.Calculate, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(37.dp))
+                            Spacer(Modifier.height(12.dp))
+                            Text(tool, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                        }
+                    }
+                }
+            }
+        } else {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(17.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                item { Text(selected!!, modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.onSurface, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.End) }
+                item { OutlinedTextField(value = amount, onValueChange = { amount = it }, modifier = Modifier.fillMaxWidth(), label = { Text(when (selected) { "محاسبه دیه" -> "مبلغ دیه کامل (ریال)"; "محاسبه سهم‌الارث" -> "ترکه خالص قابل تقسیم (ریال)"; else -> "مبلغ پایه (ریال)" }) }, singleLine = true) }
+                if (selected == "مهریه به نرخ روز" || selected == "خسارت تأخیر تأدیه") {
+                    item { OutlinedTextField(value = baseIndex, onValueChange = { baseIndex = it }, modifier = Modifier.fillMaxWidth(), label = { Text(if (selected == "مهریه به نرخ روز") "شاخص سال وقوع عقد" else "شاخص زمان سررسید") }, singleLine = true) }
+                    item { OutlinedTextField(value = currentIndex, onValueChange = { currentIndex = it }, modifier = Modifier.fillMaxWidth(), label = { Text("شاخص زمان پرداخت") }, singleLine = true) }
+                } else {
+                    item { OutlinedTextField(value = numerator, onValueChange = { numerator = it }, modifier = Modifier.fillMaxWidth(), label = { Text("صورت کسر سهم") }, singleLine = true) }
+                    item { OutlinedTextField(value = denominator, onValueChange = { denominator = it }, modifier = Modifier.fillMaxWidth(), label = { Text("مخرج کسر سهم") }, singleLine = true) }
+                }
+                item {
+                    if (result != null && result.isFinite() && result >= 0) {
+                        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer), shape = RoundedCornerShape(16.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Text(if (selected == "خسارت تأخیر تأدیه") "مبلغ برآوردی خسارت" else "نتیجه محاسبه", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                                Text("%,.0f ریال".format(result), color = MaterialTheme.colorScheme.onSurface, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                                if (selected == "خسارت تأخیر تأدیه") Text("جمع اصل دین و خسارت: %,.0f ریال".format((a ?: 0.0) + result), color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp)
+                            }
+                        }
+                    } else Text("برای نمایش نتیجه، همه ورودی‌ها را با اعداد معتبر تکمیل کن.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth())
+                }
+                item {
+                    val note = when (selected) {
+                        "مهریه به نرخ روز" -> "فرمول شاخصی: مبلغ مهریه × شاخص زمان پرداخت ÷ شاخص سال وقوع عقد. شاخص رسمی سالانه باید وارد شود."
+                        "محاسبه دیه" -> "این ابزار فقط کسر واردشده از مبلغ دیه کامل را محاسبه می‌کند؛ نوع جنایت، ماه حرام و قواعد خاص ممکن است نتیجه قانونی را تغییر دهند."
+                        "محاسبه سهم‌الارث" -> "این ابزار فقط کسر واردشده از ترکه خالص را حساب می‌کند؛ تعیین سهم قانونی به وراث، طبقات و درجات، وصیت، دیون و موانع ارث وابسته است."
+                        else -> "برآورد شاخصی خسارت: اصل دین × (شاخص پرداخت ÷ شاخص سررسید − ۱). احراز شرایط قانونی مطالبه و مبنای شاخص باید جداگانه بررسی شود."
+                    }
+                    Text(note, modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.Justify)
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun ModuleScreen(screen: String, onBack: () -> Unit, onFigureCategory: (String) -> Unit = {}) {
+    if (screen == "calculators") { LegalCalculatorsScreen(onBack = onBack); return }
     val title = when (screen) {
         "notes" -> "جزوات"
         "library" -> "کتابخانه"
