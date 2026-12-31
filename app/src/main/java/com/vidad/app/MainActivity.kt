@@ -724,21 +724,61 @@ private fun LegalFiguresCategoriesScreen(onSelect: (String) -> Unit) {
 
 @Composable
 private fun LegalFiguresSelectionScreen(category: String, onBack: () -> Unit) {
+    data class Figure(val name: String, val latin: String, val bio: String, val books: List<String>, val image: String)
+    val figures = listOf(
+        Figure("ناصر کاتوزیان", "Naser Katouzian", "استاد حقوق خصوصی و از برجسته‌ترین نویسندگان حقوق مدنی ایران؛ آثار او در آموزش حقوق مدنی و نظریه عمومی تعهدات جایگاه مهمی دارد.", listOf("حقوق مدنی: قواعد عمومی قراردادها", "الزام‌های خارج از قرارداد", "نظریه عمومی تعهدات", "مقدمه علم حقوق"), "https://commons.wikimedia.org/wiki/Special:FilePath/Naser_Katouzian.jpg"),
+        Figure("جعفر لنگرودی", "Jafar Langroudi", "حقوقدان، قاضی و نویسنده آثار مرجع در حقوق مدنی و اصطلاح‌شناسی حقوقی ایران.", listOf("ترمینولوژی حقوق", "دانشنامه حقوقی", "حقوق تعهدات", "مبسوط در ترمینولوژی حقوق"), "https://commons.wikimedia.org/wiki/Special:FilePath/Jafar_Langroudi.jpg"),
+        Figure("سید محمد هاشمی", "Seyed Mohammad Hashemi", "استاد حقوق عمومی و حقوق اساسی؛ پژوهش‌های او در زمینه حقوق اساسی و حقوق بشر از منابع دانشگاهی این حوزه‌اند.", listOf("حقوق اساسی جمهوری اسلامی ایران", "حقوق بشر و آزادی‌های اساسی", "حقوق و آزادی‌های سیاسی"), "https://commons.wikimedia.org/wiki/Special:FilePath/Mohammad_Hashemi.jpg"),
+        Figure("ابوالحسن بنی‌صدر", "Abolhassan Banisadr", "پژوهشگر و نویسنده ایرانی در حوزه سیاست و اقتصاد؛ آثارش در مباحث ساختار قدرت و نظریه حکومت مورد مطالعه قرار می‌گیرند.", listOf("اقتصاد توحیدی", "کیان‌پنداری و قدرت"), "https://commons.wikimedia.org/wiki/Special:FilePath/Abolhassan_Banisadr.jpg"),
+        Figure("هانس کلسن", "Hans Kelsen", "حقوقدان اتریشی و از مهم‌ترین نظریه‌پردازان حقوق عمومی و حقوق اساسی؛ نظریه محض حقوق از آثار بنیادین فلسفه حقوق است.", listOf("نظریه محض حقوق", "نظریه عمومی حقوق و دولت", "صلح از طریق حقوق"), "https://commons.wikimedia.org/wiki/Special:FilePath/Hans_Kelsen.jpg"),
+        Figure("مونتسکیو", "Montesquieu", "فیلسوف سیاسی و حقوقدان فرانسوی؛ نظریه تفکیک قوا در کتاب روح‌القوانین صورت‌بندی کلاسیک یافت.", listOf("روح‌القوانین", "نامه‌های ایرانی"), "https://commons.wikimedia.org/wiki/Special:FilePath/Montesquieu_1.png"),
+        Figure("هربرت هارت", "H. L. A. Hart", "فیلسوف حقوق بریتانیایی و از چهره‌های اصلی اثبات‌گرایی حقوقی معاصر؛ نظریه قواعد اولیه و ثانویه از مباحث محوری آثار اوست.", listOf("مفهوم قانون", "قانون، آزادی و اخلاق"), "https://commons.wikimedia.org/wiki/Special:FilePath/H._L._A._Hart.jpg"),
+        Figure("رونالد دورکین", "Ronald Dworkin", "فیلسوف حقوق آمریکایی؛ در نظریه حقوق به‌مثابه یکپارچگی، نقش اصول و تفسیر قضایی را برجسته کرد.", listOf("امپراتوری قانون", "گرفتن حقوق به‌طور جدی", "عدالت برای خارپشت‌ها"), "https://commons.wikimedia.org/wiki/Special:FilePath/Ronald_Dworkin.jpg")
+    )
+    var selected by remember { mutableStateOf<Figure?>(null) }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().background(ForestDark).padding(horizontal = 10.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowForward, "بازگشت", tint = Color.White) }
+            IconButton(onClick = { if (selected != null) selected = null else onBack() }) { Icon(Icons.Default.ArrowForward, "بازگشت", tint = Color.White) }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                Text("انتخاب مشاهیر", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                Text(category, color = Color.White.copy(alpha = .72f), fontSize = 11.sp)
+                Text(if (selected == null) "مشاهیر حقوقی" else selected!!.name, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Text(if (selected == null) category else selected!!.latin, color = Color.White.copy(alpha = .72f), fontSize = 11.sp)
             }
             Icon(Icons.Default.PersonSearch, null, tint = Gold, modifier = Modifier.padding(horizontal = 12.dp).size(25.dp))
         }
-        Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Icon(Icons.Default.Groups, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(48.dp))
-            Spacer(Modifier.height(12.dp))
-            Text(category, color = MaterialTheme.colorScheme.onSurface, fontSize = 17.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(8.dp))
-            Text("فهرست مشاهیر این دسته در حال آماده‌سازی است.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, textAlign = TextAlign.Center)
+        if (selected == null) {
+            androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+                columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(2),
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(14.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(figures) { figure ->
+                    Card(onClick = { selected = figure }, modifier = Modifier.fillMaxWidth().aspectRatio(.82f), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(3.dp)) {
+                        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                            AsyncImage(model = figure.image, contentDescription = figure.name, modifier = Modifier.fillMaxWidth().weight(1f), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                            Text(figure.name, modifier = Modifier.fillMaxWidth().padding(10.dp), color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                        }
+                    }
+                }
+            }
+        } else {
+            val figure = selected!!
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                item {
+                    AsyncImage(model = figure.image, contentDescription = figure.name, modifier = Modifier.fillMaxWidth().height(220.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+                    Text(figure.name, modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.onSurface, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.End)
+                    Text(figure.latin, modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, textAlign = TextAlign.End)
+                }
+                item { SectionHeading("زندگی‌نامه", "معرفی علمی و حرفه‌ای") ; Text(figure.bio, modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, textAlign = TextAlign.Justify) }
+                item { SectionHeading("کتاب‌ها و آثار", "آثار شناخته‌شده") }
+                items(figure.books) { book ->
+                    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(13.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                        Text(book, modifier = Modifier.fillMaxWidth().padding(13.dp), color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, textAlign = TextAlign.End)
+                    }
+                }
+                item { Text("فهرست آثار در این نسخه اولیه است؛ مقاله‌های علمی و مشخصات کتاب‌شناختی باید در مرحله تکمیل منابع افزوده شوند.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.End) }
+            }
         }
     }
 }
