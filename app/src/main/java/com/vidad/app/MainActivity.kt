@@ -1721,6 +1721,13 @@ private fun LawDetail(law: Law, isSaved: Boolean, onBack: () -> Unit, onSave: ()
             } else {
                 item { Text(displayFullText, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, lineHeight = 27.sp, textAlign = TextAlign.Justify, modifier = Modifier.fillMaxWidth()) }
             }
+            if (law.assetPath?.startsWith("laws/full/") == true) {
+                item {
+                    HorizontalDivider(color = Line)
+                    Text("یادداشت وضعیت متن", color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+                    Text("این متن از مجموعه داده‌های گردآوری‌شده منتقل شده است. تطبیق ماده‌به‌ماده با متن رسمی روزنامه رسمی و سامانه ملی قوانین و مقررات هنوز انجام نشده؛ برای استناد حقوقی، نسخه رسمی و اصلاحات بعدی باید بررسی شود.", color = MaterialTheme.colorScheme.error, fontSize = 11.sp, lineHeight = 19.sp, textAlign = TextAlign.Justify, modifier = Modifier.fillMaxWidth())
+                }
+            }
             if (!law.sourceNote.isNullOrBlank()) {
                 item {
                     HorizontalDivider(color = Line)
