@@ -333,6 +333,9 @@ private val laws: List<Law> = listOf(
  Law("مجموعه بخشنامه‌های سازمان تأمین اجتماعی","بخشنامه‌ها و دستورالعمل‌ها","درگاه تخصصی انتشار و جست‌وجوی بخشنامه‌ها و اسناد مرتبط با تأمین اجتماعی","سامانه رسمی", sourceUrl = "https://law.tamin.ir/", sourceLabel = "سامانه رسمی قوانین و مقررات تأمین اجتماعی", sourceNote = "این منبع آرشیو تخصصی اسناد تأمین اجتماعی است، نه مجموعه تمام بخشنامه‌های دستگاه‌های کشور."),
  Law("بخشنامه دستمزد مبنای کسر حق بیمه سال ۱۴۰۴","بخشنامه‌ها و دستورالعمل‌ها","ابلاغ سازمان تأمین اجتماعی درباره دستمزد مبنای وصول حق بیمه در سال ۱۴۰۴","مورخ ۱۴۰۴/۰۱/۱۷؛ سند سالانه", sourceUrl = "https://hoghogh.ai/circulars/c-0511cac3", sourceLabel = "پایگاه حقوقی حقوق‌اِی", sourceNote = "این بخشنامه مربوط به سال ۱۴۰۴ است و نباید به‌عنوان نرخ یا ضابطه جاری سال‌های بعد استفاده شود؛ متن و هر اصلاحیه باید از سازمان تأمین اجتماعی بررسی شود."),
  Law("بخشنامه دستمزد مبنای کسر حق بیمه سال ۱۴۰۵","بخشنامه‌ها و دستورالعمل‌ها","ابلاغ سازمان تأمین اجتماعی درباره حداقل و سایر سطوح دستمزد مبنای کسر حق بیمه در سال ۱۴۰۵","مورخ ۱۴۰۵/۰۲/۰۷؛ با اصلاحات و الحاقات بعدی", sourceUrl = "https://tamin.ir/news/item/197716", sourceLabel = "سازمان تأمین اجتماعی", sourceNote = "پیوند رسمی سازمان برای فایل بخشنامه؛ نرخ‌ها مختص سال ۱۴۰۵ هستند و نباید به سال‌های دیگر تعمیم داده شوند.")
+ Law("قانون جامع حدنگار (کاداستر) کشور","ثبت و اسناد رسمی","قواعد حدنگاری و ثبت اطلاعات مکانی املاک","مصوب ۱۳۹۳", assetPath = "laws/full/cadastre-law.json"),
+ Law("قانون احترام به آزادی‌های مشروع و حفظ حقوق شهروندی","حقوق اساسی و حکمرانی","تضمین حقوق شهروندی در فرایندهای قضایی و اجرایی","مصوب ۱۳۸۳", assetPath = "laws/full/citizen-rights-law.json"),
+ Law("قانون نظام صنفی کشور","شرکت‌ها و اشخاص حقوقی","تشکیل و فعالیت واحدهای صنفی و نظارت بر امور صنفی","مصوب ۱۳۸۲", assetPath = "laws/full/trade-unions-law.json"),
 )
 
 class MainActivity : ComponentActivity() {
@@ -1505,8 +1508,9 @@ private fun BankScreen(
     val context = androidx.compose.ui.platform.LocalContext.current
     val constitutionText = remember { readConstitutionText(context) }
     val civilCodeSearchText = remember { readStructuredLawSections(context, "laws/civil-code.json").joinToString(" ") { section -> section.articles.joinToString(" ") { article -> "ماده " + article.number + " " + article.text } } }
+    val importedLawSearchText = remember { laws.filter { it.assetPath != null }.associate { law -> law.title to readStructuredLawSections(context, law.assetPath!!).joinToString(" ") { section -> section.articles.joinToString(" ") { article -> law.unitLabel + " " + article.number + " " + article.text } } } }
     val visible: List<Law> = laws.filter {
-        val searchableText = when (it.title) { "قانون اساسی جمهوری اسلامی ایران" -> constitutionText; "قانون مدنی" -> civilCodeSearchText; else -> it.fullText }
+        val searchableText = when (it.title) { "قانون اساسی جمهوری اسلامی ایران" -> constitutionText; "قانون مدنی" -> civilCodeSearchText; else -> importedLawSearchText[it.title] ?: it.fullText }
         (!showSavedOnly || it.title in saved) &&
             (category == null || it.category == category) &&
             (query.isBlank() || it.title.contains(query.trim(), true) ||
