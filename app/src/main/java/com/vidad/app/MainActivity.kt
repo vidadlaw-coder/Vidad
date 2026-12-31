@@ -949,7 +949,7 @@ private fun ModuleSectionScreen(module: String, section: String, onBack: () -> U
             module == "calculators" && section == "محاسبه مهریه" -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.End) {
                 Text("محاسبه مبلغ سکه مهریه", color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Text("تعداد سکه و قیمت هر سکه را خودت وارد کن. برنامه نرخ بازار را دریافت نمی‌کند؛ خروجی فقط حاصل ضرب ورودی‌هاست و جایگزین ارزیابی اجرای حکم یا هزینه‌های قانونی نیست.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, lineHeight = 21.sp, textAlign = TextAlign.End)
-                OutlinedTextField(value = coinCount, onValueChange = { coinCount = it.filter(Char::isDigit); computedAmount = null }, modifier = Modifier.fillMaxWidth(), label = { Text("تعداد سکه") }, singleLine = true)
+                OutlinedTextField(value = coinCount, onValueChange = { coinCount = it.filter { character -> character.isDigit() }; computedAmount = null }, modifier = Modifier.fillMaxWidth(), label = { Text("تعداد سکه") }, singleLine = true)
                 OutlinedTextField(value = coinPrice, onValueChange = { coinPrice = it.filter(Char::isDigit); computedAmount = null }, modifier = Modifier.fillMaxWidth(), label = { Text("قیمت هر سکه به تومان") }, singleLine = true)
                 Button(onClick = {
                     val count = coinCount.toLongOrNull()
