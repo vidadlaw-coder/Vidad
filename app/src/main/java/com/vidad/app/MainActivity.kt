@@ -104,6 +104,32 @@ private fun readConstitutionText(context: android.content.Context): String = run
         }
 }.getOrDefault("")
 
+private fun readLawTexts(context: android.content.Context): Map<String, String> = runCatching {
+    val assetFiles = listOf(
+        "laws/texts.json",
+        "laws/imported-core-laws-1.json",
+        "laws/imported-core-laws-2.json"
+    )
+    buildMap {
+        for (assetPath in assetFiles) {
+            val root = runCatching {
+                val raw = context.assets.open(assetPath).bufferedReader(Charsets.UTF_8).use { it.readText() }
+                org.json.JSONObject(raw)
+            }.getOrNull() ?: continue
+            val texts = root.optJSONObject("texts") ?: continue
+            val keys = texts.keys()
+            while (keys.hasNext()) {
+                val title = keys.next()
+                val body = texts.optString(title).trim()
+                if (body.isNotEmpty()) {
+                    val existing = get(title).orEmpty()
+                    if (body.length > existing.length) put(title, body)
+                }
+            }
+        }
+    }
+}.getOrDefault(emptyMap())
+
 private val lawCategories = listOf(
  LawCategory("حقوق اساسی و عمومی","قانون اساسی، حقوق ملت و نهادهای عمومی",Icons.Default.AccountBalance),
  LawCategory("حقوق اداری","ساختار دولت، استخدام و نظارت اداری",Icons.Default.Domain),
@@ -473,39 +499,17 @@ private fun VidadDrawer(darkMode: Boolean, onNavigate: (String) -> Unit) {
 
 @Composable
 private fun MainNavigationBar(current: String, darkMode: Boolean, onSelect: (String) -> Unit) {
-    val routes = listOf(
-        Triple("profile", "پروفایل", Icons.Default.Person),
-        Triple("home", "خانه", Icons.Default.Home),
-        Triple("legal_figures", "مشاهیر حقوقی", Icons.Default.Gavel)
-    )
+    val routes = listOf(Triple("profile", "پروفایل", Icons.Default.Person), Triple("home", "خانه", Icons.Default.Home), Triple("legal_figures", "مشاهیر حقوقی", Icons.Default.Gavel))
     val selectedIndex = routes.indexOfFirst { it.first == current }.let { if (it < 0) 1 else it }
-    val indicatorColor = if (darkMode) Color.White else Forest
-    val barColor = if (darkMode) Color(0xFF2D3C2D).copy(alpha = .82f) else Color.White.copy(alpha = .78f)
-    BoxWithConstraints(
-        Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 5.dp, bottom = 12.dp)
-            .height(70.dp)
-            .shadow(16.dp, RoundedCornerShape(50), clip = false)
-            .background(barColor, RoundedCornerShape(50))
-    ) {
-        val segment = maxWidth / 3
-        val targetX = segment * (2 - selectedIndex) + (segment - 52.dp) / 2
-        val animatedX by animateDpAsState(targetX, animationSpec = androidx.compose.animation.core.spring(dampingRatio = .78f, stiffness = 900f), label = "glass_nav_indicator")
-        Box(
-            Modifier.offset(x = animatedX, y = 9.dp).size(52.dp)
-                .background(indicatorColor, CircleShape)
-        )
-        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-            routes.forEachIndexed { index, (route, label, icon) ->
-                val selected = selectedIndex == index
-                val iconTint by animateColorAsState(
-                    if (selected) (if (darkMode) ForestDark else Color.White) else (if (darkMode) Color.White.copy(alpha = .78f) else Forest.copy(alpha = .78f)),
-                    animationSpec = androidx.compose.animation.core.tween(110), label = "nav_icon_tint"
-                )
-                Box(Modifier.weight(1f).fillMaxHeight().clickable { onSelect(route) }, contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Icon(icon, contentDescription = label, tint = iconTint, modifier = Modifier.size(if (selected) 26.dp else 23.dp))
-                        if (route != "home") Text(label, color = if (selected) (if (darkMode) ForestDark else Forest) else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium, maxLines = 1)
-                    }
+    val barColor = if (darkMode) Color(0xFF2D3C2D) else Color.White
+    Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 5.dp, bottom = 12.dp).height(66.dp).shadow(12.dp, RoundedCornerShape(24.dp)).background(barColor, RoundedCornerShape(24.dp)), verticalAlignment = Alignment.CenterVertically) {
+        routes.forEachIndexed { index, (route, label, icon) ->
+            val selected = selectedIndex == index
+            val tint = if (selected) (if (darkMode) Gold else Forest) else (if (darkMode) Color.White.copy(alpha = .72f) else Forest.copy(alpha = .72f))
+            Box(Modifier.weight(1f).fillMaxHeight().clickable { onSelect(route) }, contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(if (selected) 25.dp else 22.dp))
+                    if (route != "home") Text(label, color = tint, fontSize = 10.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
                 }
             }
         }
@@ -592,7 +596,82 @@ private fun ProfileScreen(onNavigate: (String) -> Unit) {
 }
 
 @Composable
+private fun LegalCalculatorsScreen(onBack: () -> Unit) {
+    val tools = listOf("مهریه به نرخ روز", "محاسبه دیه", "محاسبه سهم‌الارث", "خسارت تأخیر تأدیه")
+    var selected by remember { mutableStateOf<String?>(null) }
+    var amount by remember { mutableStateOf("") }
+    var baseIndex by remember { mutableStateOf("") }
+    var currentIndex by remember { mutableStateOf("") }
+    var numerator by remember { mutableStateOf("") }
+    var denominator by remember { mutableStateOf("") }
+    val a = amount.toDoubleOrNull(); val b = baseIndex.toDoubleOrNull(); val c = currentIndex.toDoubleOrNull()
+    val n = numerator.toDoubleOrNull(); val d = denominator.toDoubleOrNull()
+    val result = when (selected) {
+        "مهریه به نرخ روز" -> if (a != null && b != null && c != null && b > 0) a * c / b else null
+        "محاسبه دیه", "محاسبه سهم‌الارث" -> if (a != null && n != null && d != null && d > 0) a * n / d else null
+        "خسارت تأخیر تأدیه" -> if (a != null && b != null && c != null && b > 0) a * (c / b - 1.0) else null
+        else -> null
+    }
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().background(ForestDark).padding(horizontal = 10.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { if (selected != null) selected = null else onBack() }) { Icon(Icons.Default.ArrowForward, "بازگشت", tint = Color.White) }
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                Text("ماشین‌حساب حقوقی", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Text(selected ?: "ابزار محاسباتی مستقل", color = Color.White.copy(alpha = .72f), fontSize = 11.sp)
+            }
+            Icon(Icons.Default.Calculate, null, tint = Gold, modifier = Modifier.padding(horizontal = 12.dp).size(25.dp))
+        }
+        if (selected == null) {
+            androidx.compose.foundation.lazy.grid.LazyVerticalGrid(columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(2), modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), horizontalArrangement = Arrangement.spacedBy(13.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                items(tools) { tool ->
+                    Card(onClick = { selected = tool; amount = ""; baseIndex = ""; currentIndex = ""; numerator = ""; denominator = "" }, modifier = Modifier.fillMaxWidth().aspectRatio(1f), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(4.dp)) {
+                        Column(Modifier.fillMaxSize().padding(13.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                            Icon(Icons.Default.Calculate, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(37.dp))
+                            Spacer(Modifier.height(12.dp))
+                            Text(tool, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                        }
+                    }
+                }
+            }
+        } else {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(17.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                item { Text(selected!!, modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.onSurface, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.End) }
+                item { OutlinedTextField(value = amount, onValueChange = { amount = it }, modifier = Modifier.fillMaxWidth(), label = { Text(when (selected) { "محاسبه دیه" -> "مبلغ دیه کامل (ریال)"; "محاسبه سهم‌الارث" -> "ترکه خالص قابل تقسیم (ریال)"; else -> "مبلغ پایه (ریال)" }) }, singleLine = true) }
+                if (selected == "مهریه به نرخ روز" || selected == "خسارت تأخیر تأدیه") {
+                    item { OutlinedTextField(value = baseIndex, onValueChange = { baseIndex = it }, modifier = Modifier.fillMaxWidth(), label = { Text(if (selected == "مهریه به نرخ روز") "شاخص سال وقوع عقد" else "شاخص زمان سررسید") }, singleLine = true) }
+                    item { OutlinedTextField(value = currentIndex, onValueChange = { currentIndex = it }, modifier = Modifier.fillMaxWidth(), label = { Text("شاخص زمان پرداخت") }, singleLine = true) }
+                } else {
+                    item { OutlinedTextField(value = numerator, onValueChange = { numerator = it }, modifier = Modifier.fillMaxWidth(), label = { Text("صورت کسر سهم") }, singleLine = true) }
+                    item { OutlinedTextField(value = denominator, onValueChange = { denominator = it }, modifier = Modifier.fillMaxWidth(), label = { Text("مخرج کسر سهم") }, singleLine = true) }
+                }
+                item {
+                    if (result != null && result.isFinite() && result >= 0) {
+                        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer), shape = RoundedCornerShape(16.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Text(if (selected == "خسارت تأخیر تأدیه") "مبلغ برآوردی خسارت" else "نتیجه محاسبه", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                                Text("%,.0f ریال".format(result), color = MaterialTheme.colorScheme.onSurface, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                                if (selected == "خسارت تأخیر تأدیه") Text("جمع اصل دین و خسارت: %,.0f ریال".format((a ?: 0.0) + result), color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp)
+                            }
+                        }
+                    } else Text("برای نمایش نتیجه، همه ورودی‌ها را با اعداد معتبر تکمیل کن.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth())
+                }
+                item {
+                    val note = when (selected) {
+                        "مهریه به نرخ روز" -> "فرمول شاخصی: مبلغ مهریه × شاخص زمان پرداخت ÷ شاخص سال وقوع عقد. شاخص رسمی سالانه باید وارد شود."
+                        "محاسبه دیه" -> "این ابزار فقط کسر واردشده از مبلغ دیه کامل را محاسبه می‌کند؛ نوع جنایت، ماه حرام و قواعد خاص ممکن است نتیجه قانونی را تغییر دهند."
+                        "محاسبه سهم‌الارث" -> "این ابزار فقط کسر واردشده از ترکه خالص را حساب می‌کند؛ تعیین سهم قانونی به وراث، طبقات و درجات، وصیت، دیون و موانع ارث وابسته است."
+                        else -> "برآورد شاخصی خسارت: اصل دین × (شاخص پرداخت ÷ شاخص سررسید − ۱). احراز شرایط قانونی مطالبه و مبنای شاخص باید جداگانه بررسی شود."
+                    }
+                    Text(note, modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.Justify)
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun ModuleScreen(screen: String, onBack: () -> Unit, onFigureCategory: (String) -> Unit = {}) {
+    if (screen == "calculators") { LegalCalculatorsScreen(onBack = onBack); return }
     val title = when (screen) {
         "notes" -> "جزوات"
         "library" -> "کتابخانه"
@@ -741,21 +820,61 @@ private fun LegalFiguresCategoriesScreen(onSelect: (String) -> Unit) {
 
 @Composable
 private fun LegalFiguresSelectionScreen(category: String, onBack: () -> Unit) {
+    data class Figure(val name: String, val latin: String, val bio: String, val books: List<String>, val image: String)
+    val figures = listOf(
+        Figure("ناصر کاتوزیان", "Naser Katouzian", "استاد حقوق خصوصی و از برجسته‌ترین نویسندگان حقوق مدنی ایران؛ آثار او در آموزش حقوق مدنی و نظریه عمومی تعهدات جایگاه مهمی دارد.", listOf("حقوق مدنی: قواعد عمومی قراردادها", "الزام‌های خارج از قرارداد", "نظریه عمومی تعهدات", "مقدمه علم حقوق"), "https://commons.wikimedia.org/wiki/Special:FilePath/Nasser_Katouzian.png"),
+        Figure("جعفر لنگرودی", "Jafar Langroudi", "حقوقدان، قاضی و نویسنده آثار مرجع در حقوق مدنی و اصطلاح‌شناسی حقوقی ایران.", listOf("ترمینولوژی حقوق", "دانشنامه حقوقی", "حقوق تعهدات", "مبسوط در ترمینولوژی حقوق"), "https://commons.wikimedia.org/wiki/Special:FilePath/Prof_Jafari_langroudi.jpg"),
+        Figure("سید محمد هاشمی", "Seyed Mohammad Hashemi", "استاد حقوق عمومی و حقوق اساسی؛ پژوهش‌های او در زمینه حقوق اساسی و حقوق بشر از منابع دانشگاهی این حوزه‌اند.", listOf("حقوق اساسی جمهوری اسلامی ایران", "حقوق بشر و آزادی‌های اساسی", "حقوق و آزادی‌های سیاسی"), "https://commons.wikimedia.org/wiki/Special:FilePath/سید_محمد_هاشمی.jpg"),
+        Figure("ابوالحسن بنی‌صدر", "Abolhassan Banisadr", "پژوهشگر و نویسنده ایرانی در حوزه سیاست و اقتصاد؛ آثارش در مباحث ساختار قدرت و نظریه حکومت مورد مطالعه قرار می‌گیرند.", listOf("اقتصاد توحیدی", "کیان‌پنداری و قدرت"), "https://commons.wikimedia.org/wiki/Special:FilePath/Abolhassan_Banisadr_-_1979.jpg"),
+        Figure("هانس کلسن", "Hans Kelsen", "حقوقدان اتریشی و از مهم‌ترین نظریه‌پردازان حقوق عمومی و حقوق اساسی؛ نظریه محض حقوق از آثار بنیادین فلسفه حقوق است.", listOf("نظریه محض حقوق", "نظریه عمومی حقوق و دولت", "صلح از طریق حقوق"), "https://commons.wikimedia.org/wiki/Special:FilePath/Hans_Kelsen.jpg"),
+        Figure("مونتسکیو", "Montesquieu", "فیلسوف سیاسی و حقوقدان فرانسوی؛ نظریه تفکیک قوا در کتاب روح‌القوانین صورت‌بندی کلاسیک یافت.", listOf("روح‌القوانین", "نامه‌های ایرانی"), "https://commons.wikimedia.org/wiki/Special:FilePath/Montesquieu_1.png"),
+        Figure("هربرت هارت", "H. L. A. Hart", "فیلسوف حقوق بریتانیایی و از چهره‌های اصلی اثبات‌گرایی حقوقی معاصر؛ نظریه قواعد اولیه و ثانویه از مباحث محوری آثار اوست.", listOf("مفهوم قانون", "قانون، آزادی و اخلاق"), "https://commons.wikimedia.org/wiki/Special:FilePath/H.L.A.Hart.jpg"),
+        Figure("رونالد دورکین", "Ronald Dworkin", "فیلسوف حقوق آمریکایی؛ در نظریه حقوق به‌مثابه یکپارچگی، نقش اصول و تفسیر قضایی را برجسته کرد.", listOf("امپراتوری قانون", "گرفتن حقوق به‌طور جدی", "عدالت برای خارپشت‌ها"), "https://commons.wikimedia.org/wiki/Special:FilePath/RonaldDworkin.jpg")
+    )
+    var selected by remember { mutableStateOf<Figure?>(null) }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().background(ForestDark).padding(horizontal = 10.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowForward, "بازگشت", tint = Color.White) }
+            IconButton(onClick = { if (selected != null) selected = null else onBack() }) { Icon(Icons.Default.ArrowForward, "بازگشت", tint = Color.White) }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                Text("انتخاب مشاهیر", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                Text(category, color = Color.White.copy(alpha = .72f), fontSize = 11.sp)
+                Text(if (selected == null) "مشاهیر حقوقی" else selected!!.name, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Text(if (selected == null) category else selected!!.latin, color = Color.White.copy(alpha = .72f), fontSize = 11.sp)
             }
             Icon(Icons.Default.PersonSearch, null, tint = Gold, modifier = Modifier.padding(horizontal = 12.dp).size(25.dp))
         }
-        Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Icon(Icons.Default.Groups, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(48.dp))
-            Spacer(Modifier.height(12.dp))
-            Text(category, color = MaterialTheme.colorScheme.onSurface, fontSize = 17.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(8.dp))
-            Text("فهرست مشاهیر این دسته در حال آماده‌سازی است.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, textAlign = TextAlign.Center)
+        if (selected == null) {
+            androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+                columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(2),
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(14.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(figures) { figure ->
+                    Card(onClick = { selected = figure }, modifier = Modifier.fillMaxWidth().aspectRatio(.82f), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(3.dp)) {
+                        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                            AsyncImage(model = figure.image, contentDescription = figure.name, modifier = Modifier.fillMaxWidth().aspectRatio(1f), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                            Text(figure.name, modifier = Modifier.fillMaxWidth().padding(10.dp), color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                        }
+                    }
+                }
+            }
+        } else {
+            val figure = selected!!
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                item {
+                    AsyncImage(model = figure.image, contentDescription = figure.name, modifier = Modifier.fillMaxWidth().height(220.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+                    Text(figure.name, modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.onSurface, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.End)
+                    Text(figure.latin, modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, textAlign = TextAlign.End)
+                }
+                item { SectionHeading("زندگی‌نامه", "معرفی علمی و حرفه‌ای") ; Text(figure.bio, modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, textAlign = TextAlign.Justify) }
+                item { SectionHeading("کتاب‌ها و آثار", "آثار شناخته‌شده") }
+                items(figure.books) { book ->
+                    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(13.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                        Text(book, modifier = Modifier.fillMaxWidth().padding(13.dp), color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, textAlign = TextAlign.End)
+                    }
+                }
+                item { Text("فهرست آثار در این نسخه اولیه است؛ مقاله‌های علمی و مشخصات کتاب‌شناختی باید در مرحله تکمیل منابع افزوده شوند.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.End) }
+            }
         }
     }
 }
@@ -787,7 +906,7 @@ private fun HomeScreen(
     )
     Column(Modifier.fillMaxSize()) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 9.dp),
+            Modifier.fillMaxWidth().padding(start = 13.dp, end = 13.dp, top = 5.dp, bottom = 2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onToggleTheme) {
@@ -804,19 +923,9 @@ private fun HomeScreen(
                         if (isDark) Icons.Default.LightMode else Icons.Default.DarkMode,
                         contentDescription = if (isDark) "حالت روز" else "حالت شب",
                         tint = if (isDark) Color(0xFFE8C75A) else Color(0xFF365D28),
-                        modifier = Modifier.size(30.dp)
+                        modifier = Modifier.size(25.dp)
                     )
                 }
-            }
-            Spacer(Modifier.weight(1f))
-            Spacer(Modifier.weight(1f))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                Text("ویداد", color = MaterialTheme.colorScheme.onSurface, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                Image(
-                    painter = painterResource(id = R.drawable.vidad_app_icon),
-                    contentDescription = "نشان ویداد",
-                    modifier = Modifier.size(46.dp)
-                )
             }
             Spacer(Modifier.weight(1f))
         }
@@ -826,29 +935,70 @@ private fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(13.dp)
         ) {
             item {
-                Row(
-                    modifier = Modifier.fillMaxWidth()
-                        .background(
-                            Brush.linearGradient(listOf(ForestDark, Forest, Color(0xFF355B25))),
-                            RoundedCornerShape(24.dp)
-                        )
-                        .padding(horizontal = 17.dp, vertical = 17.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(174.dp)
+                        .shadow(13.dp, RoundedCornerShape(25.dp), clip = false)
+                        .clip(RoundedCornerShape(25.dp))
                 ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.vidad_app_icon),
-                        contentDescription = "نشان رسمی ویداد",
-                        modifier = Modifier.size(92.dp)
+                    AsyncImage(
+                        model = "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1200&q=80",
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 0.19f },
+                        contentScale = androidx.compose.ui.layout.ContentScale.Crop
                     )
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        horizontalAlignment = Alignment.End,
-                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    Box(
+                        Modifier.fillMaxSize().background(
+                            Brush.linearGradient(
+                                listOf(
+                                    Color(0xFF152A1B).copy(alpha = if (darkMode) .82f else .76f),
+                                    Color(0xFF31583A).copy(alpha = if (darkMode) .76f else .66f),
+                                    Color(0xFF6C7954).copy(alpha = .48f)
+                                )
+                            )
+                        )
+                    )
+                    Box(
+                        Modifier.fillMaxSize()
+                            .background(Color.White.copy(alpha = if (darkMode) .075f else .105f), RoundedCornerShape(25.dp))
+                            .then(Modifier)
                     ) {
-                        Text("ویداد", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("پایگاه تخصصی حقوق عمومی ایران", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
-                        Text("دانش حقوقی، فراتر از متن قانون", color = Color.White.copy(alpha = .84f), fontSize = 11.sp, textAlign = TextAlign.End)
+                        Box(
+                            Modifier.fillMaxSize().padding(1.dp)
+                                .background(
+                                    Brush.linearGradient(
+                                        listOf(Color.White.copy(alpha = .13f), Color.White.copy(alpha = .025f))
+                                    ),
+                                    RoundedCornerShape(24.dp)
+                                )
+                        )
+                        Column(
+                            Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 20.dp),
+                            horizontalAlignment = Alignment.End,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Text(
+                                "دانش حقوقی، دسترسی روشن",
+                                color = Color.White,
+                                fontSize = 21.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                textAlign = TextAlign.End
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                "مرجع یکپارچه مطالعه، پژوهش و دسترسی به منابع حقوقی",
+                                color = Color.White.copy(alpha = .86f),
+                                fontSize = 11.sp,
+                                lineHeight = 18.sp,
+                                textAlign = TextAlign.End
+                            )
+                            Spacer(Modifier.height(15.dp))
+                            Box(
+                                Modifier.width(42.dp).height(2.dp)
+                                    .background(Gold.copy(alpha = .9f), RoundedCornerShape(2.dp))
+                            )
+                        }
                     }
                 }
             }
@@ -1119,7 +1269,18 @@ private fun BankScreen(
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val constitutionText = remember { readConstitutionText(context) }
-    val visible: List<Law> = laws.filter {
+    val lawTexts = remember { readLawTexts(context) }
+    val lawTitleAliases = mapOf(
+        "قانون تجارت" to "قانون تجارت مصوب ۱۳۱۱",
+        "قانون مجازات اسلامی" to "قانون مجازات اسلامی مصوب ۱۳۹۲ (کتاب‌های اول تا چهارم)",
+        "قانون لایحه اصلاح قسمتی از قانون تجارت" to "لایحه قانونی اصلاح قسمتی از قانون تجارت مصوب ۱۳۴۷ (شرکت‌های سهامی)",
+        "لایحه قانونی اصلاح قسمتی از قانون تجارت" to "لایحه قانونی اصلاح قسمتی از قانون تجارت مصوب ۱۳۴۷ (شرکت‌های سهامی)"
+    )
+    val loadedLaws = remember(lawTexts) { laws.map { law ->
+        val imported = lawTexts[law.title] ?: lawTitleAliases[law.title]?.let { lawTexts[it] }
+        law.copy(fullText = imported ?: law.fullText)
+    } }
+    val visible: List<Law> = loadedLaws.filter {
         val searchableText = if (it.title == "قانون اساسی جمهوری اسلامی ایران") constitutionText else it.fullText
         (!showSavedOnly || it.title in saved) &&
             (category == null || it.category == category) &&
