@@ -807,9 +807,9 @@ private fun LegalFiguresSelectionScreen(category: String, onBack: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(figures) { figure ->
-                    Card(onClick = { selected = figure }, modifier = Modifier.fillMaxWidth().aspectRatio(.82f), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(3.dp)) {
+                    Card(onClick = { selected = figure }, modifier = Modifier.fillMaxWidth().aspectRatio(.92f), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(3.dp)) {
                         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-                            AsyncImage(model = figure.image, contentDescription = figure.name, modifier = Modifier.fillMaxWidth().weight(1f), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                            AsyncImage(model = figure.image, contentDescription = figure.name, modifier = Modifier.fillMaxWidth().aspectRatio(1f), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
                             Text(figure.name, modifier = Modifier.fillMaxWidth().padding(10.dp), color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                         }
                     }
@@ -1227,7 +1227,16 @@ private fun BankScreen(
     val context = androidx.compose.ui.platform.LocalContext.current
     val constitutionText = remember { readConstitutionText(context) }
     val lawTexts = remember { readLawTexts(context) }
-    val loadedLaws = remember(lawTexts) { laws.map { law -> law.copy(fullText = lawTexts[law.title] ?: law.fullText) } }
+    val lawTitleAliases = mapOf(
+        "قانون تجارت" to "قانون تجارت مصوب ۱۳۱۱",
+        "قانون مجازات اسلامی" to "قانون مجازات اسلامی مصوب ۱۳۹۲ (کتاب‌های اول تا چهارم)",
+        "قانون لایحه اصلاح قسمتی از قانون تجارت" to "لایحه قانونی اصلاح قسمتی از قانون تجارت مصوب ۱۳۴۷ (شرکت‌های سهامی)",
+        "لایحه قانونی اصلاح قسمتی از قانون تجارت" to "لایحه قانونی اصلاح قسمتی از قانون تجارت مصوب ۱۳۴۷ (شرکت‌های سهامی)"
+    )
+    val loadedLaws = remember(lawTexts) { laws.map { law ->
+        val imported = lawTexts[law.title] ?: lawTitleAliases[law.title]?.let { lawTexts[it] }
+        law.copy(fullText = imported ?: law.fullText)
+    } }
     val visible: List<Law> = loadedLaws.filter {
         val searchableText = if (it.title == "قانون اساسی جمهوری اسلامی ایران") constitutionText else it.fullText
         (!showSavedOnly || it.title in saved) &&
