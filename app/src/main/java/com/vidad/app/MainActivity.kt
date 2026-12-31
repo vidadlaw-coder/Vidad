@@ -809,7 +809,28 @@ private fun ModuleScreen(screen: String, onBack: () -> Unit, onFigureCategory: (
 private fun ModuleSectionScreen(module: String, section: String, onBack: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val isPrecedents = module == "precedents"
+    val isTerminology = module == "terminology"
+    val isReferences = module == "references"
     val records = remember { if (isPrecedents) readUnityPrecedents(context) else emptyList() }
+    data class Term(val title: String, val article: String, val definition: String, val source: String)
+    val terms = listOf(
+        Term("جرم", "ماده ۲ قانون مجازات اسلامی ۱۳۹۲", "هر رفتاری اعم از فعل یا ترک فعل که در قانون برای آن مجازات تعیین شده است جرم محسوب می‌شود.", "https://lawlex.ir/laws/mojazat/2"),
+        Term("کارگر", "ماده ۲ قانون کار", "کارگر از لحاظ این قانون کسی است که به هر عنوان در مقابل دریافت حق‌السعی اعم از مزد، حقوق، سهم سود و سایر مزایا به درخواست کارفرما کار می‌کند.", "https://lawlex.ir/laws/kar/2"),
+        Term("کارفرما", "ماده ۳ قانون کار", "کارفرما شخصی است حقیقی یا حقوقی که کارگر به درخواست و به حساب او در مقابل دریافت حق‌السعی کار می‌کند.", "https://lawlex.ir/laws/kar/3"),
+        Term("تاجر", "ماده ۱ قانون تجارت", "تاجر کسی است که شغل معمولی خود را معاملات تجارتی قرار بدهد.", "https://lawlex.ir/laws/tejarat/1"),
+        Term("عقد", "ماده ۱۸۳ قانون مدنی", "عقد عبارت است از اینکه یک یا چند نفر در مقابل یک یا چند نفر دیگر تعهد بر امری نمایند و مورد قبول آنها باشد.", "https://lawlex.ir/laws/madani/183"),
+        Term("عقد لازم", "ماده ۱۸۵ قانون مدنی", "عقد لازم آن است که هیچ یک از طرفین معامله حق فسخ آن را نداشته باشد مگر در موارد معینه.", "https://lawlex.ir/laws/madani/185")
+    )
+    data class Reference(val name: String, val description: String, val url: String, val kind: String)
+    val references = listOf(
+        Reference("سامانه ملی قوانین و مقررات", "جست‌وجو و بررسی متن قوانین و مقررات کشور", "https://qavanin.ir/", "مرجع رسمی"),
+        Reference("روزنامه رسمی جمهوری اسلامی ایران", "انتشار قوانین، مقررات و آگهی‌های رسمی؛ نشانی جدید سامانه", "https://rrk.ir/ords/r/rrs/rrs-front/home", "مرجع رسمی"),
+        Reference("پایگاه ملی اطلاع‌رسانی قوانین و مقررات", "دسترسی به مجموعه قوانین و مقررات و اطلاعات تنقیحی", "https://dotic.ir/", "مرجع رسمی"),
+        Reference("مرکز پژوهش‌های مجلس شورای اسلامی", "گزارش‌ها، پژوهش‌ها و اسناد تقنینی", "https://rc.majlis.ir/", "مرجع پژوهشی"),
+        Reference("سامانه ملی آرای قضایی", "جست‌وجوی آرای منتشرشده قضایی", "https://ara.jri.ac.ir/", "پایگاه قضایی"),
+        Reference("بانک مرکزی جمهوری اسلامی ایران", "اطلاعیه‌ها، مقررات پولی و بانکی و داده‌های رسمی", "https://www.cbi.ir/", "مرجع رسمی"),
+        Reference("سازمان امور مالیاتی کشور", "قوانین و مقررات مالیاتی", "https://inta.tax.gov.ir/Pages/Action/LawsIndex/1", "مرجع رسمی")
+    )
     var query by remember { mutableStateOf("") }
     val prefs = remember { context.getSharedPreferences("vidad_precedent_saves", android.content.Context.MODE_PRIVATE) }
     var savedNumbers by remember { mutableStateOf(prefs.getStringSet("numbers", emptySet()).orEmpty().toSet()) }
@@ -819,17 +840,24 @@ private fun ModuleSectionScreen(module: String, section: String, onBack: () -> U
             (query.isBlank() || record.number.toString().contains(query.trim()) ||
                 record.subject.contains(query.trim(), true) || record.text.contains(query.trim(), true))
     }
+    val filteredTerms = terms.filter { query.isBlank() || it.title.contains(query.trim(), true) || it.definition.contains(query.trim(), true) || it.article.contains(query.trim(), true) }
+    var coinCount by remember { mutableStateOf("") }
+    var coinPrice by remember { mutableStateOf("") }
+    var computedAmount by remember { mutableStateOf<Long?>(null) }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().background(ForestDark).padding(horizontal = 10.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.Default.ArrowForward, "بازگشت", tint = Color.White) }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
                 Text(section, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text(if (isPrecedents) "آراء وحدت رویه دیوان عالی کشور" else "ویداد | جزئیات بخش", color = Color.White.copy(alpha = .72f), fontSize = 11.sp)
+                Text(
+                    when { isPrecedents -> "آراء وحدت رویه دیوان عالی کشور"; isTerminology -> "واژه‌نامه مستند به مواد قانونی"; isReferences -> "درگاه‌های حقوقی و مراجع قابل مراجعه"; else -> "ویداد | ابزار کاربردی" },
+                    color = Color.White.copy(alpha = .72f), fontSize = 11.sp
+                )
             }
             Icon(Icons.Default.FolderOpen, null, tint = Gold, modifier = Modifier.padding(horizontal = 12.dp).size(24.dp))
         }
-        if (isPrecedents) {
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        when {
+            isPrecedents -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item { SearchBox(query, { query = it }) }
                 item {
                     Text("در این نسخه " + records.size + " رأی ثبت شده است. وضعیت هر رکورد کنار متن مشخص شده؛ نسخه ثانویه را با متن رسمی اشتباه نگیر.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth())
@@ -865,13 +893,68 @@ private fun ModuleSectionScreen(module: String, section: String, onBack: () -> U
                     }
                 }
             }
-        } else {
-            Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            isTerminology -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                item { SearchBox(query, { query = it }) }
+                item { Text("تعریف‌ها از متن مواد قانونی نقل شده‌اند؛ توضیح تفسیری یا نظر شخصی به آن‌ها اضافه نشده است.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth()) }
+                if (filteredTerms.isEmpty()) item { EmptyState() }
+                items(filteredTerms) { term ->
+                    Card(shape = RoundedCornerShape(17.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                        Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp), horizontalAlignment = Alignment.End) {
+                            Text(term.title, color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text(term.article, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(term.definition, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, lineHeight = 23.sp, textAlign = TextAlign.Justify)
+                            TextButton(onClick = {
+                                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(term.source))) }
+                                    .onFailure { Toast.makeText(context, "بازکردن منبع ممکن نشد", Toast.LENGTH_SHORT).show() }
+                            }) { Text("مشاهده متن ماده در منبع") }
+                        }
+                    }
+                }
+            }
+            isReferences -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                item { Text("برای استناد نهایی، متن منتشرشده در روزنامه رسمی یا پایگاه ملی قوانین را ملاک قرار بده. بعضی درگاه‌ها پژوهشی یا تجمیعی‌اند.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 19.sp, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth()) }
+                items(references) { reference ->
+                    Card(onClick = {
+                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(reference.url))) }
+                            .onFailure { Toast.makeText(context, "بازکردن مرجع ممکن نشد", Toast.LENGTH_SHORT).show() }
+                    }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(17.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                        Column(Modifier.fillMaxWidth().padding(15.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text(reference.name, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            Text(reference.kind, color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text(reference.description, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.End)
+                            Text(reference.url, color = MaterialTheme.colorScheme.tertiary, fontSize = 10.sp)
+                        }
+                    }
+                }
+            }
+            module == "calculators" && section == "محاسبه مهریه" -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.End) {
+                Text("محاسبه مبلغ سکه مهریه", color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text("تعداد سکه و قیمت هر سکه را خودت وارد کن. برنامه نرخ بازار را دریافت نمی‌کند؛ خروجی فقط حاصل ضرب ورودی‌هاست و جایگزین ارزیابی اجرای حکم یا هزینه‌های قانونی نیست.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, lineHeight = 21.sp, textAlign = TextAlign.End)
+                OutlinedTextField(value = coinCount, onValueChange = { coinCount = it.filter(Char::isDigit); computedAmount = null }, modifier = Modifier.fillMaxWidth(), label = { Text("تعداد سکه") }, singleLine = true)
+                OutlinedTextField(value = coinPrice, onValueChange = { coinPrice = it.filter(Char::isDigit); computedAmount = null }, modifier = Modifier.fillMaxWidth(), label = { Text("قیمت هر سکه به تومان") }, singleLine = true)
+                Button(onClick = {
+                    val count = coinCount.toLongOrNull()
+                    val price = coinPrice.toLongOrNull()
+                    computedAmount = if (count != null && price != null && count >= 0 && price >= 0 && (count == 0L || price <= Long.MAX_VALUE / count)) count * price else null
+                }, modifier = Modifier.fillMaxWidth()) { Text("محاسبه") }
+                if (coinCount.isNotBlank() && coinPrice.isNotBlank() && computedAmount == null) {
+                    Text("ورودی‌ها معتبر نیستند یا حاصل از محدوده عددی خارج شده است.", color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
+                }
+                computedAmount?.let { amount ->
+                    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(16.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.End) {
+                            Text("حاصل محاسبه", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                            Text(amount.toString() + " تومان", color = MaterialTheme.colorScheme.primary, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                        }
+                    }
+                }
+            }
+            else -> Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 Icon(Icons.Default.Inventory2, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(48.dp))
                 Spacer(Modifier.height(14.dp))
                 Text(section, color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(8.dp))
-                Text("برای این زیر‌بخش هنوز داده کامل و مستند در برنامه وجود ندارد. این مسیر اکنون باز و قابل دسترسی است، اما برای جلوگیری از نمایش اطلاعات نادرست، محتوای حدسی درج نشده است.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, lineHeight = 21.sp, textAlign = TextAlign.Center)
+                Text("برای این زیر‌بخش هنوز داده کامل و مستند در برنامه وجود ندارد. این مسیر اکنون باز و قابل دسترسی است، اما برای جلوگیری از نمایش اطلاعات حدسی، محتوای ساختگی درج نشده است.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, lineHeight = 21.sp, textAlign = TextAlign.Center)
             }
         }
     }
