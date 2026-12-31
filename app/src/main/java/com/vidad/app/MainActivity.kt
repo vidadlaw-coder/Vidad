@@ -456,39 +456,17 @@ private fun VidadDrawer(darkMode: Boolean, onNavigate: (String) -> Unit) {
 
 @Composable
 private fun MainNavigationBar(current: String, darkMode: Boolean, onSelect: (String) -> Unit) {
-    val routes = listOf(
-        Triple("profile", "پروفایل", Icons.Default.Person),
-        Triple("home", "خانه", Icons.Default.Home),
-        Triple("legal_figures", "مشاهیر حقوقی", Icons.Default.Gavel)
-    )
+    val routes = listOf(Triple("profile", "پروفایل", Icons.Default.Person), Triple("home", "خانه", Icons.Default.Home), Triple("legal_figures", "مشاهیر حقوقی", Icons.Default.Gavel))
     val selectedIndex = routes.indexOfFirst { it.first == current }.let { if (it < 0) 1 else it }
-    val indicatorColor = if (darkMode) Color.White else Forest
-    val barColor = if (darkMode) Color(0xFF2D3C2D).copy(alpha = .82f) else Color.White.copy(alpha = .78f)
-    BoxWithConstraints(
-        Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 5.dp, bottom = 12.dp)
-            .height(70.dp)
-            .shadow(16.dp, RoundedCornerShape(50), clip = false)
-            .background(barColor, RoundedCornerShape(50))
-    ) {
-        val segment = maxWidth / 3
-        val targetX = segment * (2 - selectedIndex) + (segment - 52.dp) / 2
-        val animatedX by animateDpAsState(targetX, animationSpec = androidx.compose.animation.core.spring(dampingRatio = .78f, stiffness = 900f), label = "glass_nav_indicator")
-        Box(
-            Modifier.offset(x = animatedX, y = 9.dp).size(52.dp)
-                .background(indicatorColor, CircleShape)
-        )
-        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-            routes.forEachIndexed { index, (route, label, icon) ->
-                val selected = selectedIndex == index
-                val iconTint by animateColorAsState(
-                    if (selected) (if (darkMode) ForestDark else Color.White) else (if (darkMode) Color.White.copy(alpha = .78f) else Forest.copy(alpha = .78f)),
-                    animationSpec = androidx.compose.animation.core.tween(110), label = "nav_icon_tint"
-                )
-                Box(Modifier.weight(1f).fillMaxHeight().clickable { onSelect(route) }, contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Icon(icon, contentDescription = label, tint = iconTint, modifier = Modifier.size(if (selected) 26.dp else 23.dp))
-                        if (route != "home") Text(label, color = if (selected) (if (darkMode) ForestDark else Forest) else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium, maxLines = 1)
-                    }
+    val barColor = if (darkMode) Color(0xFF2D3C2D) else Color.White
+    Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 5.dp, bottom = 12.dp).height(66.dp).shadow(12.dp, RoundedCornerShape(24.dp)).background(barColor, RoundedCornerShape(24.dp)), verticalAlignment = Alignment.CenterVertically) {
+        routes.forEachIndexed { index, (route, label, icon) ->
+            val selected = selectedIndex == index
+            val tint = if (selected) (if (darkMode) Gold else Forest) else (if (darkMode) Color.White.copy(alpha = .72f) else Forest.copy(alpha = .72f))
+            Box(Modifier.weight(1f).fillMaxHeight().clickable { onSelect(route) }, contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(if (selected) 25.dp else 22.dp))
+                    if (route != "home") Text(label, color = tint, fontSize = 10.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
                 }
             }
         }
