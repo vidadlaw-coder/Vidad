@@ -708,6 +708,10 @@ private fun ModuleScreen(screen: String, onBack: () -> Unit, onFigureCategory: (
         "terminology" -> "ترمینولوژی حقوقی"
         "calculators" -> "محاسبات حقوقی"
         "lawyer" -> "دستیار وکیل"
+        "references" -> "مراجع حقوقی"
+        "exam_resources" -> "منابع آزمونی"
+        "exam_questions" -> "سؤالات آزمونی"
+        "experts" -> "وکلا و کارشناسان"
         "legal_figures" -> "مشاهیر حقوقی"
         else -> "بخش‌های ویداد"
     }
@@ -720,6 +724,10 @@ private fun ModuleScreen(screen: String, onBack: () -> Unit, onFigureCategory: (
         "terminology" -> "واژه‌نامه و اصطلاحات تخصصی حقوق"
         "calculators" -> "ابزارهای محاسباتی و کاربردی حقوقی"
         "lawyer" -> "فضای مدیریت امور و یادداشت‌های حقوقی"
+        "references" -> "درگاه‌های رسمی و پژوهشی برای بررسی قوانین و اطلاعات حقوقی"
+        "exam_resources" -> "منابع و مراجع مطالعه برای آزمون‌های حقوقی"
+        "exam_questions" -> "آرشیو پرسش‌های آزمون‌های حقوقی"
+        "experts" -> "مسیرهای بررسی و یافتن وکیل و کارشناس رسمی"
         "legal_figures" -> "چهره‌های اثرگذار در اندیشه و دانش حقوقی"
         else -> "دسترسی به امکانات تخصصی ویداد"
     }
@@ -732,6 +740,10 @@ private fun ModuleScreen(screen: String, onBack: () -> Unit, onFigureCategory: (
         "terminology" -> listOf("جست‌وجوی اصطلاح", "موضوعات تخصصی", "واژگان نشان‌شده")
         "calculators" -> listOf("محاسبه مهریه", "محاسبه دیه", "محاسبه ارث", "خسارت تأخیر تأدیه")
         "lawyer" -> listOf("یادداشت‌ها", "یادآورها", "پرونده‌ها", "موارد ذخیره‌شده")
+        "references" -> listOf("مراجع رسمی قوانین", "مراجع قضایی و آرای منتشرشده", "مراجع پژوهشی و تخصصی")
+        "exam_resources" -> listOf("منابع آزمون وکالت", "منابع آزمون قضاوت", "منابع کارشناسی ارشد و دکتری")
+        "exam_questions" -> listOf("سؤالات آزمون وکالت", "سؤالات آزمون قضاوت", "سؤالات آزمون کارشناسی ارشد")
+        "experts" -> listOf("وکلای دادگستری", "کارشناسان رسمی", "بررسی صلاحیت و پروانه")
         "legal_figures" -> emptyList()
         else -> emptyList()
     }
@@ -797,7 +809,7 @@ private fun ModuleScreen(screen: String, onBack: () -> Unit, onFigureCategory: (
                 ) {
                     Icon(Icons.Default.Inventory2, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(30.dp))
                     Text("وضعیت داده‌های این بخش", color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                    Text(if (screen == "precedents") "رکوردهای موجود در فهرست آراء نمایش داده می‌شوند؛ این مجموعه هنوز جامع نیست و متن‌ها نیازمند تطبیق با منبع رسمی‌اند." else "برای این بخش هنوز مجموعه‌داده کامل و قابل استناد در مخزن ثبت نشده است؛ تا زمان ورود منبع معتبر، محتوای ساختگی نمایش داده نمی‌شود.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.Center)
+                    Text(when (screen) { "precedents" -> "رکوردهای موجود در فهرست آراء نمایش داده می‌شوند؛ این مجموعه هنوز جامع نیست و متن‌ها نیازمند تطبیق با منبع رسمی‌اند."; "references" -> "فهرست مراجع در زیر‌بخش‌های مربوط در دسترس است؛ برای استناد، نسخه منتشرشده در روزنامه رسمی یا پایگاه ملی قوانین را ملاک قرار بده."; else -> "برای این بخش هنوز مجموعه‌داده کامل و قابل استناد در مخزن ثبت نشده است؛ تا زمان ورود منبع معتبر، محتوای ساختگی نمایش داده نمی‌شود." }, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.Center)
                 }
             }
         }
@@ -841,6 +853,11 @@ private fun ModuleSectionScreen(module: String, section: String, onBack: () -> U
                 record.subject.contains(query.trim(), true) || record.text.contains(query.trim(), true))
     }
     val filteredTerms = terms.filter { query.isBlank() || it.title.contains(query.trim(), true) || it.definition.contains(query.trim(), true) || it.article.contains(query.trim(), true) }
+    val visibleReferences = when {
+        section.contains("قوانین") -> references.take(3)
+        section.contains("قضایی") -> references.filter { it.name.contains("قضایی") }
+        else -> references.drop(3)
+    }
     var coinCount by remember { mutableStateOf("") }
     var coinPrice by remember { mutableStateOf("") }
     var computedAmount by remember { mutableStateOf<Long?>(null) }
@@ -913,7 +930,7 @@ private fun ModuleSectionScreen(module: String, section: String, onBack: () -> U
             }
             isReferences -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item { Text("برای استناد نهایی، متن منتشرشده در روزنامه رسمی یا پایگاه ملی قوانین را ملاک قرار بده. بعضی درگاه‌ها پژوهشی یا تجمیعی‌اند.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 19.sp, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth()) }
-                items(references) { reference ->
+                items(visibleReferences) { reference ->
                     Card(onClick = {
                         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(reference.url))) }
                             .onFailure { Toast.makeText(context, "بازکردن مرجع ممکن نشد", Toast.LENGTH_SHORT).show() }
