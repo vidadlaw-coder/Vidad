@@ -104,6 +104,34 @@ private fun readConstitutionText(context: android.content.Context): String = run
         }
 }.getOrDefault("")
 
+
+private data class CivilArticle(val number: Int, val text: String)
+private data class CivilSection(val title: String, val articles: List<CivilArticle>)
+
+private fun persianDigits(value: Int): String = value.toString().map { ch ->
+    if (ch in '0'..'9') ('۰'.code + (ch.code - '0'.code)).toChar() else ch
+}.joinToString("")
+
+private fun readCivilCodeSections(context: android.content.Context): List<CivilSection> = runCatching {
+    val root = org.json.JSONObject(
+        context.assets.open("laws/civil-code.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+    )
+    val sections = root.getJSONArray("sections")
+    buildList {
+        for (i in 0 until sections.length()) {
+            val section = sections.getJSONObject(i)
+            val rows = section.getJSONArray("articles")
+            val articles = buildList {
+                for (j in 0 until rows.length()) {
+                    val row = rows.getJSONObject(j)
+                    add(CivilArticle(row.getInt("number"), row.getString("text")))
+                }
+            }
+            add(CivilSection(section.getString("title"), articles))
+        }
+    }
+}.getOrDefault(emptyList())
+
 private val lawCategories = listOf(
  LawCategory("حقوق اساسی و عمومی","قانون اساسی، حقوق ملت و نهادهای عمومی",Icons.Default.AccountBalance),
  LawCategory("حقوق اداری","ساختار دولت، استخدام و نظارت اداری",Icons.Default.Domain),
@@ -164,7 +192,7 @@ private val laws: List<Law> = listOf(
  Law("قانون بیمه همگانی خدمات درمانی کشور","بیمه و تأمین اجتماعی","چارچوب پوشش همگانی خدمات درمانی","مصوب ۱۳۷۳"),
  Law("قانون ساختار نظام جامع رفاه و تأمین اجتماعی","بیمه و تأمین اجتماعی","ساختار نظام رفاه و تأمین اجتماعی","مصوب ۱۳۸۳"),
  Law("قانون بیمه محصولات کشاورزی","بیمه و تأمین اجتماعی","پوشش بیمه‌ای محصولات و فعالیت‌های کشاورزی","مصوب ۱۳۶۲"),
- Law("قانون مدنی","حقوق مدنی و خانواده","اشخاص، اموال، قراردادها، خانواده و ادله اثبات؛ مشتمل بر ۱۳۳۹ ماده","مصوب ۱۳۰۷ تا ۱۳۱۴", sourceUrl = "https://lawlex.ir/laws/madani", sourceLabel = "لالکس؛ با انتساب متن به مرکز پژوهش‌های مجلس", sourceNote = "متن ساختاریافته قانون مدنی؛ تاریخ تصویب بخش‌های مختلف متفاوت است و اصلاحات بعدی باید جداگانه بررسی شوند."),
+ Law("قانون مدنی","حقوق مدنی و خانواده","اشخاص، اموال، قراردادها، خانواده و ادله اثبات؛ ۱۳۳۵ ماده در مجموعه داده واردشده","مصوب ۱۳۰۷ تا ۱۳۱۴", sourceUrl = "https://github.com/vidadlaw-coder/vidad-bot/tree/main/src/data/core-laws/civil-code.json", sourceLabel = "مخزن داده‌های حقوقی بات ویداد", sourceNote = "متن ۱۳۳۵ ماده از مخزن بات ویداد وارد شده است؛ مقابله نهایی ماده‌به‌ماده با روزنامه رسمی و سامانه ملی قوانین و مقررات هنوز انجام نشده و اعتبار جاری هر اصلاحیه باید جداگانه کنترل شود."),
  Law("قانون مسئولیت مدنی","حقوق مدنی و خانواده","مسئولیت جبران خسارات مادی و معنوی","مصوب ۱۳۳۹"),
  Law("قانون روابط موجر و مستأجر","حقوق مدنی و خانواده","قواعد روابط استیجاری","مصوب ۱۳۷۶"),
  Law("قانون حمایت خانواده","حقوق مدنی و خانواده","دادگاه خانواده و دعاوی و امور خانوادگی","مصوب ۱۳۹۱"),
@@ -1276,14 +1304,21 @@ private fun LawDetail(law: Law, isSaved: Boolean, onBack: () -> Unit, onSave: ()
             readConstitutionText(context).ifBlank { law.fullText }
         } else law.fullText
     }
+    val civilSections = remember(law.title) {
+        if (law.title == "قانون مدنی") readCivilCodeSections(context) else emptyList()
+    }
+    var selectedCivilSection by remember(law.title) { mutableStateOf<Int?>(null) }
+
     Column(Modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxWidth().background(ForestDark).padding(horizontal = 12.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowForward, "بازگشت", tint = Color.White) }
+            IconButton(onClick = {
+                if (selectedCivilSection != null) selectedCivilSection = null else onBack()
+            }) { Icon(Icons.Default.ArrowForward, "بازگشت", tint = Color.White) }
             Spacer(Modifier.weight(1f))
-            Text("متن قانون", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text(if (selectedCivilSection == null) "ساختار و متن قانون" else "متن مواد", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
         }
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -1297,10 +1332,61 @@ private fun LawDetail(law: Law, isSaved: Boolean, onBack: () -> Unit, onSave: ()
                 Text(law.title, color = MaterialTheme.colorScheme.onSurface, fontSize = 21.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
             }
             item { HorizontalDivider(color = Line) }
-            if (displayFullText.isBlank()) {
+
+            if (law.title == "قانون مدنی" && civilSections.isNotEmpty()) {
+                val selected = selectedCivilSection
+                if (selected == null) {
+                    item {
+                        Text("بخش‌بندی قانون", color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+                        Text("برای مشاهده مواد هر بخش، نوار مربوط را انتخاب کن.", color = Muted, fontSize = 12.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+                    }
+                    items(civilSections) { section ->
+                        val index = civilSections.indexOf(section)
+                        val first = section.articles.firstOrNull()?.number ?: 0
+                        val last = section.articles.lastOrNull()?.number ?: 0
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
+                                .clickable { selectedCivilSection = index }
+                                .padding(horizontal = 15.dp, vertical = 15.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.ChevronLeft, null, tint = Forest)
+                            Spacer(Modifier.width(8.dp))
+                            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                                Text(section.title, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.End)
+                                Spacer(Modifier.height(5.dp))
+                                Text("مواد ${persianDigits(first)} تا ${persianDigits(last)}  •  ${persianDigits(section.articles.size)} ماده", color = Muted, fontSize = 11.sp, textAlign = TextAlign.End)
+                            }
+                        }
+                    }
+                } else {
+                    val section = civilSections.getOrNull(selected)
+                    if (section != null) {
+                        item {
+                            TextButton(onClick = { selectedCivilSection = null }, modifier = Modifier.fillMaxWidth()) {
+                                Text("بازگشت به فهرست بخش‌ها")
+                            }
+                            Text(section.title, color = MaterialTheme.colorScheme.onSurface, fontSize = 17.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth())
+                        }
+                        items(section.articles) { article ->
+                            Column(
+                                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
+                                    .padding(14.dp),
+                                horizontalAlignment = Alignment.End
+                            ) {
+                                Text("ماده ${persianDigits(article.number)}", color = Forest, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                Spacer(Modifier.height(7.dp))
+                                Text(article.text, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, lineHeight = 27.sp, textAlign = TextAlign.Justify, modifier = Modifier.fillMaxWidth())
+                            }
+                        }
+                    }
+                }
+            } else if (displayFullText.isBlank()) {
                 item {
                     Text(
-                        "متن کامل و تطبیق‌شده این سند هنوز به بانک وارد نشده است.",
+                        "متن کامل این سند هنوز به بانک وارد نشده است.",
                         color = MaterialTheme.colorScheme.error,
                         fontSize = 13.sp,
                         lineHeight = 23.sp,
@@ -1318,6 +1404,14 @@ private fun LawDetail(law: Law, isSaved: Boolean, onBack: () -> Unit, onSave: ()
                         textAlign = TextAlign.Justify,
                         modifier = Modifier.fillMaxWidth()
                     )
+                }
+            }
+
+            if (!law.sourceNote.isNullOrBlank()) {
+                item {
+                    HorizontalDivider(color = Line)
+                    Text("وضعیت منبع", color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+                    Text(law.sourceNote!!, color = Muted, fontSize = 11.sp, lineHeight = 20.sp, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth())
                 }
             }
             if (law.relatedRulings.isNotEmpty()) {
