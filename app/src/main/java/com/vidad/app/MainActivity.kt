@@ -288,9 +288,10 @@ fun VidadApp() {
     var category by remember { mutableStateOf<String?>(null) }
     var figureCategory by remember { mutableStateOf<String?>(null) }
     var selectedLaw by remember { mutableStateOf<Law?>(null) }
-    var saved by remember { mutableStateOf(setOf<String>()) }
     val context = androidx.compose.ui.platform.LocalContext.current
     val preferences = remember { context.getSharedPreferences("vidad_preferences", android.content.Context.MODE_PRIVATE) }
+    var saved by remember { mutableStateOf(preferences.getStringSet("saved_laws", emptySet()).orEmpty().toSet()) }
+    var recentTitles by remember { mutableStateOf(preferences.getString("recent_laws", "").orEmpty().split("|").filter { it.isNotBlank() }) }
     var darkMode by remember { mutableStateOf(preferences.getBoolean("dark_mode", false)) }
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
@@ -387,11 +388,12 @@ fun VidadApp() {
                                     onSave = {
                                         val title = selectedLaw!!.title
                                         saved = if (title in saved) saved - title else saved + title
+                                        preferences.edit().putStringSet("saved_laws", saved).apply()
                                     }
                                 )
                                 screen == "home" -> HomeScreen(
                                     darkMode = darkMode,
-                                    onMenu = { },
+                                    onMenu = { scope.launch { drawerState.open() } },
                                     onToggleTheme = {
                                         darkMode = !darkMode
                                         preferences.edit().putBoolean("dark_mode", darkMode).apply()
@@ -401,7 +403,9 @@ fun VidadApp() {
                                     onWebsites = { screen = "websites" }
                                 )
                                 screen == "websites" -> WebsiteDirectoryScreen()
-                                screen == "profile" -> ProfileScreen(onNavigate = { screen = it })
+                                screen == "profile" -> ProfileScreen(onNavigate = { screen = if (it == "account") "profile" else it })
+                                screen in setOf("account", "faq", "feedback", "contact", "about") -> ProfileUtilityScreen(screen = screen, onBack = { screen = "profile" })
+                                screen == "recent" -> RecentLawsScreen(titles = recentTitles, onBack = { screen = "profile" }, onOpen = { title -> selectedLaw = laws.firstOrNull { it.title == title } })
                                 screen == "module_section" -> ModuleSectionScreen(module = activeModule, section = activeModuleSection, onBack = { screen = activeModule })
                                 screen == "legal_figures" -> ModuleScreen(screen = "legal_figures", onBack = { screen = "home"; figureCategory = null }, onFigureCategory = { figureCategory = it; screen = "legal_figures_select" })
                                 screen == "legal_figures_select" -> LegalFiguresSelectionScreen(category = figureCategory.orEmpty(), onBack = { screen = "legal_figures"; figureCategory = null })
@@ -412,8 +416,8 @@ fun VidadApp() {
                                     onCategory = { category = it },
                                     showSavedOnly = screen == "saved",
                                     saved = saved,
-                                    onSave = { law -> saved = if (law.title in saved) saved - law.title else saved + law.title },
-                                    onOpen = { selectedLaw = it },
+                                    onSave = { law -> saved = if (law.title in saved) saved - law.title else saved + law.title; preferences.edit().putStringSet("saved_laws", saved).apply() },
+                                    onOpen = { law -> selectedLaw = law; recentTitles = (listOf(law.title) + recentTitles.filterNot { it == law.title }).take(20); preferences.edit().putString("recent_laws", recentTitles.joinToString("|")).apply() },
                                     onBack = { screen = "home"; category = null; query = "" }
                                 )
                                 else -> ModuleScreen(screen = screen, onBack = { screen = "home" }, onSection = { section -> activeModule = screen; activeModuleSection = section; screen = "module_section" })
@@ -615,6 +619,79 @@ private fun ProfileScreen(onNavigate: (String) -> Unit) {
                     }
                 }
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProfileUtilityScreen(screen: String, onBack: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val title = when (screen) {
+        "account" -> "حساب کاربری"
+        "faq" -> "سؤالات متداول"
+        "feedback" -> "انتقادات و پیشنهادات"
+        "contact" -> "ارتباط با ویداد"
+        else -> "درباره ویداد"
+    }
+    val lines = when (screen) {
+        "account" -> listOf("اطلاعات پروفایل در حال حاضر فقط روی همین دستگاه ذخیره می‌شود.", "ورود کاربری، همگام‌سازی ابری و حساب چنددستگاهی در این نسخه پیاده‌سازی نشده است.")
+        "faq" -> listOf("متن قوانین: فقط مواردی که متن کامل و قابل تطبیق دارند باید به‌عنوان متن داخلی نمایش داده شوند.", "نشان‌شده‌ها: ذخیره محلی روی همین دستگاه انجام می‌شود.", "منابع بیرونی: برای اسنادی که متن کامل آن‌ها در برنامه نیست، پیوند منبع نمایش داده می‌شود.", "آیا بانک قوانین کامل است؟ خیر؛ وضعیت تکمیل هر سند باید در صفحه همان سند بررسی شود.")
+        "feedback" -> listOf("برای ارسال پیشنهاد یا گزارش خطا، کانال رسمی ویداد را باز کن و پیام خود را ارسال کن.", "در گزارش خطا، مدل گوشی، نسخه اندروید و مراحل بازتولید خطا را بنویس.")
+        "contact" -> listOf("کانال رسمی ویداد: @vidadlaw", "ارتباط از طریق تلگرام انجام می‌شود.")
+        else -> listOf("ویداد، پایگاه تخصصی حقوق عمومی ایران است.", "این برنامه برای دسترسی ساختاریافته به قوانین، منابع حقوقی و محتوای پژوهشی طراحی شده است.", "محتوای فاقد منبع معتبر نباید به‌عنوان متن رسمی یا قطعی ارائه شود.")
+    }
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().background(ForestDark).padding(horizontal = 10.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowForward, "بازگشت", tint = Color.White) }
+            Spacer(Modifier.weight(1f))
+            Text(title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Icon(Icons.Default.Info, null, tint = Gold, modifier = Modifier.padding(horizontal = 12.dp).size(23.dp))
+        }
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(lines) { line ->
+                Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                    Text(line, modifier = Modifier.fillMaxWidth().padding(16.dp), color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, lineHeight = 22.sp, textAlign = TextAlign.End)
+                }
+            }
+            if (screen == "contact" || screen == "feedback") {
+                item {
+                    Button(onClick = {
+                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/vidadlaw"))) }
+                            .onFailure { Toast.makeText(context, "بازکردن تلگرام ممکن نشد", Toast.LENGTH_SHORT).show() }
+                    }, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Default.Send, null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("بازکردن کانال ویداد")
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RecentLawsScreen(titles: List<String>, onBack: () -> Unit, onOpen: (String) -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().background(ForestDark).padding(horizontal = 10.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowForward, "بازگشت", tint = Color.White) }
+            Spacer(Modifier.weight(1f))
+            Text("مطالعات اخیر", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Icon(Icons.Default.History, null, tint = Gold, modifier = Modifier.padding(horizontal = 12.dp).size(23.dp))
+        }
+        if (titles.isEmpty()) {
+            EmptyState()
+        } else {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                items(titles) { title ->
+                    Card(onClick = { onOpen(title) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                        Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.ChevronLeft, null, tint = MaterialTheme.colorScheme.primary)
+                            Spacer(Modifier.weight(1f))
+                            Text(title, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.End)
+                        }
+                    }
+                }
             }
         }
     }
@@ -861,21 +938,41 @@ private fun LegalFiguresCategoriesScreen(onSelect: (String) -> Unit) {
 
 @Composable
 private fun LegalFiguresSelectionScreen(category: String, onBack: () -> Unit) {
+    data class Figure(val name: String, val field: String, val summary: String, val source: String)
+    val figures = when (category) {
+        "فقها و حقوقدانان ایرانی" -> listOf(
+            Figure("ابوالقاسم گرجی", "پژوهشگر فقه و مبانی حقوق اسلامی", "استاد و پژوهشگر دانشگاه تهران؛ از آثار شناخته‌شده او پژوهش در تاریخ فقه و اصول است.", "https://wikijoo.ir/index.php/گرجی،_ابوالقاسم"),
+            Figure("سید محمد هاشمی", "حقوق‌دان و استاد حقوق عمومی", "استاد تمام بازنشسته دانشگاه شهید بهشتی و مؤلف آثار مهم در حقوق اساسی و حقوق بشر.", "https://www.ekhtebar.ir/درگذشت-دکتر-سیدمحمد-هاشمی،-استاد-برجس/")
+        )
+        "اندیشمندان حقوق عمومی" -> listOf(
+            Figure("سید محمد هاشمی", "حقوق عمومی و حقوق اساسی", "از چهره‌های اثرگذار آموزش و پژوهش حقوق عمومی در ایران؛ آثار او بر حقوق اساسی و آزادی‌های عمومی متمرکز است.", "https://www.ekhtebar.ir/درگذشت-دکتر-سیدمحمد-هاشمی،-استاد-برجس/"),
+            Figure("علی‌اکبر گرجی آذریانی", "حقوق اساسی و حقوق عمومی", "استاد حقوق و فعال علمی در حوزه حقوق اساسی؛ اطلاعات حرفه‌ای و پژوهشی او در انجمن علمی حقوق اساسی ایران منتشر شده است.", "https://iacl.ir/about/head/")
+        )
+        else -> listOf(
+            Figure("ناصر کاتوزیان", "حقوق مدنی و فلسفه حقوق", "استاد ممتاز دانشکده حقوق دانشگاه تهران و از نویسندگان اثرگذار حقوق مدنی و فلسفه حقوق در ایران.", "https://rahmdellaw.com/nodes/naser-katuzian")
+        )
+    }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().background(ForestDark).padding(horizontal = 10.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.Default.ArrowForward, "بازگشت", tint = Color.White) }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                Text("انتخاب مشاهیر", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Text("مشاهیر حقوقی", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                 Text(category, color = Color.White.copy(alpha = .72f), fontSize = 11.sp)
             }
-            Icon(Icons.Default.PersonSearch, null, tint = Gold, modifier = Modifier.padding(horizontal = 12.dp).size(25.dp))
+            Icon(Icons.Default.Groups, null, tint = Gold, modifier = Modifier.padding(horizontal = 12.dp).size(25.dp))
         }
-        Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Icon(Icons.Default.Groups, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(48.dp))
-            Spacer(Modifier.height(12.dp))
-            Text(category, color = MaterialTheme.colorScheme.onSurface, fontSize = 17.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(8.dp))
-            Text("فهرست مشاهیر این دسته در حال آماده‌سازی است.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, textAlign = TextAlign.Center)
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(figures) { figure ->
+                Card(shape = RoundedCornerShape(19.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.End) {
+                        Text(figure.name, color = MaterialTheme.colorScheme.onSurface, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(figure.field, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(figure.summary, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, lineHeight = 21.sp, textAlign = TextAlign.End)
+                        val context = androidx.compose.ui.platform.LocalContext.current
+                        TextButton(onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(figure.source))) } }) { Text("مشاهده منبع") }
+                    }
+                }
+            }
         }
     }
 }
