@@ -108,6 +108,8 @@ private fun readConstitutionText(context: android.content.Context): String = run
 private data class StructuredLawArticle(val number: String, val text: String)
 private data class StructuredLawSection(val title: String, val articles: List<StructuredLawArticle>)
 
+private fun persianDigits(value: Int): String = persianDigits(value.toString())
+
 private fun persianDigits(value: String): String = value.map { ch ->
     if (ch in '0'..'9') ('۰'.code + (ch.code - '0'.code)).toChar() else ch
 }.joinToString("")
