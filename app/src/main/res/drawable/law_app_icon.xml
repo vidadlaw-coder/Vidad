@@ -1,14 +1,17 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path android:fillColor="#F2F4EF" android:pathData="M0,0h108v108h-108z"/>
-    <path android:fillColor="#2D4E1D" android:pathData="M54,12a42,42 0,1 0,0 84a42,42 0,1 0,0 -84"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M27,34 C37,31 46,33 54,39 C62,33 71,31 81,34 L81,74 C70,71 61,73 54,80 C47,73 38,71 27,74 Z"/>
-    <path android:fillColor="#2D4E1D" android:pathData="M54,40 L54,77 C47,71 39,69 31,71 L31,39 C40,37 47,38 54,44 Z"/>
-    <path android:fillColor="#2D4E1D" android:pathData="M54,40 L54,77 C61,71 69,69 77,71 L77,39 C68,37 61,38 54,44 Z"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M54,43 L54,75 C48,70 41,68 34,69 L34,42 C42,41 48,42 54,47 Z"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M54,43 L54,75 C60,70 67,68 74,69 L74,42 C66,41 60,42 54,47 Z"/>
-    <path android:fillColor="#E5B500" android:pathData="M52,44h4v33h-4z"/>
-</vector>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="135"
+                android:startColor="#203916"
+                android:centerColor="#2D4E1D"
+                android:endColor="#192C13"
+                android:type="linear" />
+        </shape>
+    </item>
+    <item
+        android:width="82dp"
+        android:height="82dp"
+        android:gravity="center"
+        android:drawable="@drawable/law_app_icon_foreground" />
+</layer-list>
