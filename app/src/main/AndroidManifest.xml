@@ -1,24 +1,22 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <application
+        android:name=".VidadApplication"
         android:allowBackup="true"
         android:icon="@drawable/law_app_icon"
         android:roundIcon="@drawable/law_app_icon"
         android:label="قانون با ویداد"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Vidad.Starting">
+        android:theme="@style/Theme.Vidad">
         <activity
             android:name=".MainActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Vidad.Starting" />
-        <activity
-            android:name=".SplashActivity"
             android:exported="true"
-            android:theme="@style/Theme.Vidad.Starting">
+            android:theme="@style/Theme.Vidad">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".CrashReportActivity" android:exported="false" />
     </application>
 </manifest>

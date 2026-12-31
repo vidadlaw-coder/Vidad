@@ -282,6 +282,16 @@ private val laws: List<Law> = listOf(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Surface the previous uncaught exception before retrying the main UI.
+        val crashReport = getSharedPreferences("vidad_crash_report", MODE_PRIVATE)
+            .getString("last_crash", null)
+        if (!crashReport.isNullOrBlank()) {
+            startActivity(Intent(this, CrashReportActivity::class.java))
+            finish()
+            return
+        }
+
         window.statusBarColor = android.graphics.Color.rgb(32, 57, 22)
         window.navigationBarColor = android.graphics.Color.rgb(241, 244, 237)
         setContent { VidadApp() }
