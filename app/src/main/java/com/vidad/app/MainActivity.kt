@@ -1633,91 +1633,76 @@ private fun EmptyState() {
 private fun LawDetail(law: Law, isSaved: Boolean, onBack: () -> Unit, onSave: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val displayFullText = remember(law.title) {
-        if (law.title == "قانون اساسی جمهوری اسلامی ایران") {
-            readConstitutionText(context).ifBlank { law.fullText }
-        } else law.fullText
+        if (law.title == "قانون اساسی جمهوری اسلامی ایران") readConstitutionText(context).ifBlank { law.fullText } else law.fullText
     }
+    val lawSections = remember(law.assetPath) { law.assetPath?.let { readStructuredLawSections(context, it) } ?: emptyList() }
+    var selectedSection by remember(law.title) { mutableStateOf<Int?>(null) }
     Column(Modifier.fillMaxSize()) {
-        Row(
-            Modifier.fillMaxWidth().background(ForestDark).padding(horizontal = 12.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowForward, "بازگشت", tint = Color.White) }
+        Row(Modifier.fillMaxWidth().background(ForestDark).padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { if (selectedSection != null) selectedSection = null else onBack() }) { Icon(Icons.Default.ArrowForward, "بازگشت", tint = Color.White) }
             Spacer(Modifier.weight(1f))
-            Text("متن قانون", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text(if (selectedSection == null) "ساختار و متن قانون" else "متن مواد", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
         }
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-            horizontalAlignment = Alignment.End
-        ) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.End) {
             item {
                 Text(law.category, color = Forest, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(6.dp))
                 Text(law.title, color = MaterialTheme.colorScheme.onSurface, fontSize = 21.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
             }
             item { HorizontalDivider(color = Line) }
-            if (displayFullText.isBlank()) {
-                item {
-                    Text(
-                        "متن کامل و تطبیق‌شده این سند هنوز به بانک وارد نشده است.",
-                        color = MaterialTheme.colorScheme.error,
-                        fontSize = 13.sp,
-                        lineHeight = 23.sp,
-                        textAlign = TextAlign.End,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+            if (law.assetPath != null && lawSections.isNotEmpty()) {
+                val selected = selectedSection
+                if (selected == null) {
+                    item {
+                        Text("بخش‌بندی قانون", color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+                        Text("برای مشاهده مواد هر بخش، نوار مربوط را انتخاب کن.", color = Muted, fontSize = 12.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+                    }
+                    items(lawSections) { section ->
+                        val index = lawSections.indexOf(section)
+                        val first = section.articles.firstOrNull()?.number ?: "—"
+                        val last = section.articles.lastOrNull()?.number ?: "—"
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)).clickable { selectedSection = index }.padding(horizontal = 15.dp, vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.ChevronLeft, null, tint = Forest)
+                            Spacer(Modifier.width(8.dp))
+                            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                                Text(section.title, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.End)
+                                Spacer(Modifier.height(5.dp))
+                                Text("مواد " + persianDigits(first) + " تا " + persianDigits(last) + " • " + persianDigits(section.articles.size) + " ماده", color = Muted, fontSize = 11.sp, textAlign = TextAlign.End)
+                            }
+                        }
+                    }
+                } else {
+                    val section = lawSections.getOrNull(selected)
+                    if (section != null) {
+                        item {
+                            TextButton(onClick = { selectedSection = null }, modifier = Modifier.fillMaxWidth()) { Text("بازگشت به فهرست بخش‌ها") }
+                            Text(section.title, color = MaterialTheme.colorScheme.onSurface, fontSize = 17.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth())
+                        }
+                        items(section.articles) { article ->
+                            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)).padding(14.dp), horizontalAlignment = Alignment.End) {
+                                Text(law.unitLabel + " " + persianDigits(article.number), color = Forest, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                Spacer(Modifier.height(7.dp))
+                                Text(article.text, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, lineHeight = 27.sp, textAlign = TextAlign.Justify, modifier = Modifier.fillMaxWidth())
+                            }
+                        }
+                    }
                 }
+            } else if (displayFullText.isBlank()) {
+                item { Text("متن کامل و تطبیق‌شده این سند هنوز به بانک وارد نشده است.", color = MaterialTheme.colorScheme.error, fontSize = 13.sp, lineHeight = 23.sp, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth()) }
             } else {
-                item {
-                    Text(
-                        displayFullText,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontSize = 14.sp,
-                        lineHeight = 27.sp,
-                        textAlign = TextAlign.Justify,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
+                item { Text(displayFullText, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, lineHeight = 27.sp, textAlign = TextAlign.Justify, modifier = Modifier.fillMaxWidth()) }
             }
-            if (displayFullText.isBlank() && !law.sourceUrl.isNullOrBlank()) {
+            if (!law.sourceNote.isNullOrBlank()) {
                 item {
-                    OutlinedButton(
-                        onClick = {
-                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(law.sourceUrl))) }
-                                .onFailure { Toast.makeText(context, "بازکردن منبع ممکن نشد", Toast.LENGTH_SHORT).show() }
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp)
-                    ) {
-                        Icon(Icons.Default.OpenInNew, null)
-                        Spacer(Modifier.width(8.dp))
-                        Text("مشاهده منبع متن")
-                    }
-                    if (!law.sourceLabel.isNullOrBlank()) {
-                        Text("منبع: " + law.sourceLabel.orEmpty(), color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth())
-                    }
-                    if (!law.sourceNote.isNullOrBlank()) {
-                        Text(law.sourceNote.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 19.sp, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth())
-                    }
+                    HorizontalDivider(color = Line)
+                    Text("وضعیت منبع", color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+                    Text(law.sourceNote.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 19.sp, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth())
                 }
             }
             if (law.relatedRulings.isNotEmpty()) {
-                item {
-                    HorizontalDivider(color = Line)
-                    Text("آرای وحدت رویه مرتبط", color = MaterialTheme.colorScheme.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                }
+                item { HorizontalDivider(color = Line); Text("آرای وحدت رویه مرتبط", color = MaterialTheme.colorScheme.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
                 items(law.relatedRulings) { ruling ->
-                    TextButton(
-                        onClick = {
-                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ruling.second))) }
-                                .onFailure { Toast.makeText(context, "بازکردن رأی ممکن نشد", Toast.LENGTH_SHORT).show() }
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(ruling.first, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth())
-                    }
+                    TextButton(onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ruling.second))) }.onFailure { Toast.makeText(context, "بازکردن رأی ممکن نشد", Toast.LENGTH_SHORT).show() } }, modifier = Modifier.fillMaxWidth()) { Text(ruling.first, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth()) }
                 }
             }
             item {
