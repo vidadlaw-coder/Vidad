@@ -210,7 +210,7 @@ private val laws: List<Law> = listOf(
  Law("قانون مبارزه با قاچاق کالا و ارز","حقوق کیفری","تخلفات و جرایم قاچاق کالا و ارز","مصوب ۱۳۹۲؛ اصلاحات بعدی"),
  Law("قانون مبارزه با پولشویی","حقوق کیفری","جرم‌انگاری و سازوکارهای پیشگیری و مقابله با پولشویی","مصوب ۱۳۸۶؛ اصلاحی ۱۳۹۷", sourceUrl = "https://www.ekhtebar.ir/%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A7%D8%B5%D9%84%D8%A7%D8%AD-%D9%82%D8%A7%D9%86%D9%88%D9%86-%D9%85%D8%A8%D8%A7%D8%B1%D8%B2%D9%87-%D8%A8%D8%A7-%D9%BE%D9%88%D9%84%D8%B4%D9%88%DB%8C%DB%8C/", sourceLabel = "پایگاه حقوقی اختبار", sourceNote = "پیوند به متن اصلاحیه ۱۳۹۷؛ برای مطالعه نسخه تجمیعی، اصلاحات بعدی نیز باید بررسی شود."),
  Law("قانون نحوه اجرای محکومیت‌های مالی","آیین دادرسی و قضایی","ضوابط اجرای محکومیت‌های مالی و اعسار","مصوب ۱۳۹۴"),
- Law("قانون آیین دادرسی دادگاه‌های عمومی و انقلاب در امور مدنی","آیین دادرسی و قضایی","اصول و تشریفات رسیدگی به دعاوی حقوقی","مصوب ۱۳۷۹"),
+ Law("قانون آیین دادرسی دادگاه‌های عمومی و انقلاب در امور مدنی","آیین دادرسی و قضایی","اصول و تشریفات رسیدگی به دعاوی حقوقی؛ مشتمل بر ۵۲۹ ماده","مصوب ۱۳۷۹/۰۱/۲۱", sourceUrl = "https://lawlex.ir/laws/aeen-madani", sourceLabel = "لالکس؛ بازنشر متن منتسب به مرکز پژوهش‌های مجلس", sourceNote = "لالکس تصریح می‌کند مرجع رسمی نیست؛ برای استناد قضایی، متن را با روزنامه رسمی یا سامانه ملی قوانین تطبیق بده."),
  Law("قانون آیین دادرسی کیفری","آیین دادرسی و قضایی","تعقیب، تحقیقات مقدماتی، رسیدگی، اعتراض و اجرای احکام کیفری؛ با اصلاحات بعدی","مصوب ۱۳۹۲/۱۲/۰۴", sourceUrl = "https://www.ekhtebar.ir/قانون-آیین-دادرسی-کیفری-مصوب-1392-2/", sourceLabel = "پایگاه حقوقی اختبار", sourceNote = "صفحه متن قانون، مواد را همراه با اصلاحات و الحاقات بعدی منتشر کرده است؛ متن نهایی باید با آخرین اصلاحات رسمی تطبیق داده شود."),
  Law("قانون اجرای احکام مدنی","آیین دادرسی و قضایی","اجرای احکام و تصمیمات مدنی","مصوب ۱۳۵۶"),
  Law("قانون تشکیل سازمان بازرسی کل کشور","حقوق اداری","نظارت بر حسن جریان امور و اجرای قوانین","مصوب ۱۳۶۰؛ اصلاحات بعدی"),
@@ -1549,7 +1549,10 @@ private fun LawDetail(law: Law, isSaved: Boolean, onBack: () -> Unit, onSave: ()
                     ) {
                         Icon(Icons.Default.OpenInNew, null)
                         Spacer(Modifier.width(8.dp))
-                        Text("مشاهده متن در منبع رسمی")
+                        Text("مشاهده منبع متن")
+                    }
+                    if (!law.sourceLabel.isNullOrBlank()) {
+                        Text("منبع: " + law.sourceLabel.orEmpty(), color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth())
                     }
                     if (!law.sourceNote.isNullOrBlank()) {
                         Text(law.sourceNote.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 19.sp, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth())
