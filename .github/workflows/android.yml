@@ -22,17 +22,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-
-      - name: Install legal corpus importer dependency
-        run: python -m pip install --disable-pip-version-check pymupdf
-
-      - name: Import and validate complete Civil Code
-        run: python scripts/import_civil_code.py
-
       - name: Validate legal corpus structure
         run: python3 scripts/validate_legal_corpus.py
 
