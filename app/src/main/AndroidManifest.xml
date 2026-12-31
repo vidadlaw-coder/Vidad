@@ -7,11 +7,11 @@
         android:roundIcon="@drawable/law_app_icon"
         android:label="قانون با ویداد"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Vidad.Starting">
+        android:theme="@style/Theme.Vidad">
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:theme="@style/Theme.Vidad.Starting">
+            android:theme="@style/Theme.Vidad">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
