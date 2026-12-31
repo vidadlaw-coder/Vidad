@@ -16,6 +16,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 SOURCE_URL = "https://qavanin.ir/Law/PrintText/?IDS=12021850837713548188&font="
+FALLBACK_PDF_URL = "https://vakilsoal.com/wp-content/uploads/2024/08/%D9%82%D8%A7%D9%86%D9%88%D9%86-%D9%85%D8%AF%D9%86%D9%8A.pdf"
 OUTPUT = Path("app/src/main/assets/laws/texts.json")
 TITLE = "قانون مدنی"
 
@@ -55,12 +56,22 @@ def extract_text(payload: bytes) -> str:
 
 
 def main() -> None:
-    request = urllib.request.Request(
-        SOURCE_URL,
-        headers={"User-Agent": "VidadLegalCorpusImporter/1.0", "Accept": "text/html,application/pdf"},
-    )
-    with urllib.request.urlopen(request, timeout=90) as response:
-        payload = response.read()
+    payload = b""
+    errors = []
+    for url in (SOURCE_URL, FALLBACK_PDF_URL):
+        try:
+            request = urllib.request.Request(
+                url,
+                headers={"User-Agent": "VidadLegalCorpusImporter/1.0", "Accept": "text/html,application/pdf"},
+            )
+            with urllib.request.urlopen(request, timeout=90) as response:
+                payload = response.read()
+            if payload:
+                break
+        except Exception as exc:
+            errors.append(f"{url}: {exc}")
+    if not payload:
+        raise SystemExit("Unable to retrieve Civil Code source: " + " | ".join(errors))
     text = extract_text(payload)
     text = text.replace("\r", "")
     text = re.sub(r"[ \t]+", " ", text)
@@ -69,7 +80,7 @@ def main() -> None:
     # Validate actual article headings, not incidental references in paragraphs.
     found: set[int] = set()
     for line in text.splitlines():
-        match = re.match(r"^\s*(?:\*\*)?ماده\s*([0-9۰-۹٠-٩]+)(?:\s*(?:مکرر|مکرّر))?\s*(?:[-–—.)]|$)", line)
+        match = re.match(r"^\s*(?:\*\*)?ماده\s*([0-9۰-۹٠-٩]+)(?:\s*(?:مکرر|مکرّر))?(?:\*\*)?(?=\s|[-–—.)]|$)", line)
         if match:
             found.add(int(normalize_digits(match.group(1))))
     expected = set(range(1, 1336))
@@ -89,6 +100,7 @@ def main() -> None:
             TITLE: {
                 "article_count": 1335,
                 "source": SOURCE_URL,
+                "fallback_source": FALLBACK_PDF_URL,
                 "source_label": "سامانه ملی قوانین و مقررات کشور (Qavanin.ir)",
                 "verification": "article-number-presence-checked",
                 "note": "مواد تاریخی و اصلاحات در متن منبع حفظ شده‌اند؛ وضعیت اعتبار هر ماده نیازمند تنقیح مستقل است."
