@@ -104,6 +104,34 @@ private fun readConstitutionText(context: android.content.Context): String = run
         }
 }.getOrDefault("")
 
+private data class UnityPrecedent(
+    val number: Int,
+    val date: String,
+    val subject: String,
+    val text: String,
+    val sourceUrl: String,
+    val verificationStatus: String
+)
+
+private fun readUnityPrecedents(context: android.content.Context): List<UnityPrecedent> = runCatching {
+    val raw = context.assets.open("caselaw/supreme_court_unity_precedents.json")
+        .bufferedReader(Charsets.UTF_8).use { it.readText() }
+    val records = org.json.JSONObject(raw).getJSONArray("records")
+    buildList {
+        for (index in 0 until records.length()) {
+            val item = records.getJSONObject(index)
+            add(UnityPrecedent(
+                number = item.optInt("number"),
+                date = item.optString("date"),
+                subject = item.optString("subject"),
+                text = item.optString("text"),
+                sourceUrl = item.optString("source_url"),
+                verificationStatus = item.optString("verification_status")
+            ))
+        }
+    }.sortedByDescending { it.number }
+}.getOrDefault(emptyList())
+
 private val lawCategories = listOf(
  LawCategory("حقوق اساسی و عمومی","قانون اساسی، حقوق ملت و نهادهای عمومی",Icons.Default.AccountBalance),
  LawCategory("حقوق اداری","ساختار دولت، استخدام و نظارت اداری",Icons.Default.Domain),
@@ -126,13 +154,7 @@ private val lawCategories = listOf(
 
 private val laws: List<Law> = listOf(
  Law("قانون اساسی جمهوری اسلامی ایران","حقوق اساسی و عمومی","اصول بنیادین نظام سیاسی و حقوق ملت","مصوب ۱۳۵۸؛ بازنگری ۱۳۶۸", sourceUrl = "https://qavanin.ir/Law/PrintText/?IDS=6623702055317218729&font=", sourceLabel = "سامانه ملی قوانین و مقررات", sourceNote = "پیوند متن قانون اساسی در سامانه قوانین؛ نسخه جاری با بازنگری ۱۳۶۸."),
- Law("قانون اساسی ایالات متحده آمریکا","حقوق اساسی و عمومی","سند بنیادین ساختار حکومت فدرال و تفکیک قوا","مصوب ۱۷۸۷؛ لازم‌الاجرا از ۱۷۸۹", fullText = "متن کامل این سند به‌زودی در ویداد منتشر خواهد شد."),
- Law("قانون اساسی جمهوری پنجم فرانسه","حقوق اساسی و عمومی","سند بنیادین ساختار سیاسی و نهادهای جمهوری پنجم فرانسه","مصوب ۴ اکتبر ۱۹۵۸؛ اصلاحات بعدی", fullText = "متن کامل این سند به‌زودی در ویداد منتشر خواهد شد."),
- Law("اصلاحیه‌های اول تا دهم قانون اساسی آمریکا (منشور حقوق)","حقوق اساسی و عمومی","ده اصلاحیه نخست قانون اساسی آمریکا؛ متن اصلی انگلیسی","تصویب ۱۷۸۹؛ تنفیذ ۱۷۹۱", sourceUrl = "https://www.archives.gov/founding-docs/bill-of-rights-transcript", sourceLabel = "آرشیو ملی آمریکا", sourceNote = "متن ترانویسی‌شده رسمی منشور حقوق؛ اصلاحیه‌های ۱۱ تا ۲۷ در مدخل بعدی آمده‌اند."),
- Law("اصلاحیه‌های یازدهم تا بیست‌وهفتم قانون اساسی آمریکا","حقوق اساسی و عمومی","اصلاحیه‌های بعدی قانون اساسی آمریکا، شامل اصلاحات مربوط به ساختار دولت و حقوق بنیادین","۱۱ تا ۲۷", sourceUrl = "https://www.archives.gov/founding-docs/amendments-11-27", sourceLabel = "آرشیو ملی آمریکا", sourceNote = "متن اصلاحیه‌های یازدهم تا بیست‌وهفتم؛ اصلاحیه هجدهم بعداً با اصلاحیه بیست‌ویکم نسخ شده است."),
- Law("اعلامیه حقوق بشر و شهروند فرانسه","حقوق اساسی و عمومی","اعلامیه ۱۷ ماده‌ای حقوق و آزادی‌های بنیادین؛ از اسناد دارای ارزش قانون اساسی در فرانسه","مصوب ۲۶ اوت ۱۷۸۹", sourceUrl = "https://www.legifrance.gouv.fr/contenu/menu/droit-national-en-vigueur/constitution/declaration-des-droits-de-l-homme-et-du-citoyen-de-1789/", sourceLabel = "Légifrance ـ پایگاه رسمی حقوق فرانسه", sourceNote = "متن رسمی فرانسوی اعلامیه ۱۷۸۹؛ دارای ارزش قانون اساسی در نظام حقوقی فرانسه."),
- Law("مقدمه قانون اساسی فرانسه","حقوق اساسی و عمومی","اصول سیاسی، اقتصادی و اجتماعی و حقوق بنیادین مندرج در مقدمه قانون اساسی جمهوری چهارم","مصوب ۲۷ اکتبر ۱۹۴۶", sourceUrl = "https://www.conseil-constitutionnel.fr/sites/default/files/2019-03/20190307_Préambule_constitution_1946.pdf", sourceLabel = "شورای قانون اساسی فرانسه", sourceNote = "متن رسمی فرانسوی مقدمه ۱۹۴۶؛ در نظام حقوقی فرانسه دارای ارزش قانون اساسی است."),
- Law("منشور محیط زیست فرانسه","حقوق اساسی و عمومی","اصول بنیادین حقوق و تکالیف زیست‌محیطی که به مقدمه قانون اساسی فرانسه پیوند خورده است","مصوب ۲۰۰۴؛ الحاق ۲۰۰۵", sourceUrl = "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000000790249", sourceLabel = "Légifrance ـ پایگاه رسمی حقوق فرانسه", sourceNote = "متن منشور در ماده ۲ قانون اساسی شماره ۲۰۰۵-۲۰۵ درج شده و در مجموعه متون دارای ارزش قانون اساسی فرانسه قرار دارد."),
+ Law("قانون اساسی جمهوری پنجم فرانسه","حقوق اساسی و عمومی","متن قانون اساسی ۴ اکتبر ۱۹۵۸ فرانسه؛ نسخه جاری با آخرین بازنگری قانون اساسی ۸ مارس ۲۰۲۴","مصوب ۴ اکتبر ۱۹۵۸؛ آخرین بازنگری ۸ مارس ۲۰۲۴", sourceUrl = "https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000571356/", sourceLabel = "Légifrance ـ پایگاه رسمی قوانین فرانسه", sourceNote = "متن رسمی فرانسوی قانون اساسی؛ داده Légifrance آخرین به‌روزرسانی متن را ۱۰ مارس ۲۰۲۴ اعلام می‌کند. متن کامل در منبع رسمی قابل مشاهده است."),
  Law("قانون همه‌پرسی در جمهوری اسلامی ایران","حقوق اساسی و عمومی","قواعد برگزاری همه‌پرسی","مصوب ۱۳۶۸"),
  Law("قانون انتشار و دسترسی آزاد به اطلاعات","حقوق اساسی و عمومی","حق دسترسی به اطلاعات عمومی","مصوب ۱۳۸۸"),
  Law("قانون شفافیت و نظارت بر تأمین مالی فعالیت‌های انتخاباتی","حقوق اساسی و عمومی","شفافیت منابع مالی فعالیت‌های انتخاباتی","مصوب ۱۳۹۸"),
@@ -257,7 +279,11 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun VidadApp() {
+    var showSplash by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(900); showSplash = false }
     var screen by remember { mutableStateOf("home") }
+    var activeModule by remember { mutableStateOf("precedents") }
+    var activeModuleSection by remember { mutableStateOf("") }
     var query by remember { mutableStateOf("") }
     var category by remember { mutableStateOf<String?>(null) }
     var figureCategory by remember { mutableStateOf<String?>(null) }
@@ -342,7 +368,9 @@ fun VidadApp() {
                 }
             ) {
                 Surface(Modifier.fillMaxSize(), color = background) {
-                    Column(Modifier.fillMaxSize()) {
+                    if (showSplash) {
+                        StartupSplash()
+                    } else Column(Modifier.fillMaxSize()) {
                         Box(Modifier.weight(1f).fillMaxWidth()) {
                             AnimatedContent(
                                 targetState = selectedLaw?.title ?: screen,
@@ -374,6 +402,7 @@ fun VidadApp() {
                                 )
                                 screen == "websites" -> WebsiteDirectoryScreen()
                                 screen == "profile" -> ProfileScreen(onNavigate = { screen = it })
+                                screen == "module_section" -> ModuleSectionScreen(module = activeModule, section = activeModuleSection, onBack = { screen = activeModule })
                                 screen == "legal_figures" -> ModuleScreen(screen = "legal_figures", onBack = { screen = "home"; figureCategory = null }, onFigureCategory = { figureCategory = it; screen = "legal_figures_select" })
                                 screen == "legal_figures_select" -> LegalFiguresSelectionScreen(category = figureCategory.orEmpty(), onBack = { screen = "legal_figures"; figureCategory = null })
                                 screen == "bank" || screen == "saved" -> BankScreen(
@@ -387,7 +416,7 @@ fun VidadApp() {
                                     onOpen = { selectedLaw = it },
                                     onBack = { screen = "home"; category = null; query = "" }
                                 )
-                                else -> ModuleScreen(screen = screen, onBack = { screen = "home" })
+                                else -> ModuleScreen(screen = screen, onBack = { screen = "home" }, onSection = { section -> activeModule = screen; activeModuleSection = section; screen = "module_section" })
                             }
                             }
                         }
@@ -474,9 +503,9 @@ private fun VidadDrawer(darkMode: Boolean, onNavigate: (String) -> Unit) {
 @Composable
 private fun MainNavigationBar(current: String, darkMode: Boolean, onSelect: (String) -> Unit) {
     val routes = listOf(
-        Triple("profile", "پروفایل", Icons.Default.Person),
+        Triple("legal_figures", "مشاهیر", Icons.Default.Gavel),
         Triple("home", "خانه", Icons.Default.Home),
-        Triple("legal_figures", "مشاهیر حقوقی", Icons.Default.Gavel)
+        Triple("profile", "پروفایل", Icons.Default.Person)
     )
     val selectedIndex = routes.indexOfFirst { it.first == current }.let { if (it < 0) 1 else it }
     val indicatorColor = if (darkMode) Color.White else Forest
@@ -577,11 +606,11 @@ private fun ProfileScreen(onNavigate: (String) -> Unit) {
                 pair.forEach { (route, label, icon) ->
                     Card(onClick = { onNavigate(route) }, modifier = Modifier.weight(1f).height(112.dp), shape = RoundedCornerShape(19.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
                         Column(Modifier.fillMaxSize().padding(9.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                            Box(Modifier.size(51.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = .10f), RoundedCornerShape(15.dp)), contentAlignment = Alignment.Center) {
-                                Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
+                            Box(Modifier.size(58.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = .10f), RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
+                                Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(34.dp))
                             }
-                            Spacer(Modifier.height(7.dp))
-                            Text(label, color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+                            Spacer(Modifier.height(8.dp))
+                            Text(label, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
                         }
                     }
                 }
@@ -592,7 +621,7 @@ private fun ProfileScreen(onNavigate: (String) -> Unit) {
 }
 
 @Composable
-private fun ModuleScreen(screen: String, onBack: () -> Unit, onFigureCategory: (String) -> Unit = {}) {
+private fun ModuleScreen(screen: String, onBack: () -> Unit, onFigureCategory: (String) -> Unit = {}, onSection: (String) -> Unit = {}) {
     val title = when (screen) {
         "notes" -> "جزوات"
         "library" -> "کتابخانه"
@@ -664,7 +693,7 @@ private fun ModuleScreen(screen: String, onBack: () -> Unit, onFigureCategory: (
                 item { SectionHeading("دسته‌بندی‌ها", "ساختار محتوایی این بخش") }
                 items(sections) { section ->
                     Card(
-                        onClick = {},
+                        onClick = { onSection(section) },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(17.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -690,14 +719,105 @@ private fun ModuleScreen(screen: String, onBack: () -> Unit, onFigureCategory: (
                     verticalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
                     Icon(Icons.Default.Inventory2, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(30.dp))
-                    Text("ساختار این بخش آماده‌سازی شده است", color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                    Text("در این مرحله فقط بدنه و مسیرهای دسترسی طراحی می‌شوند؛ محتوا بعداً اضافه خواهد شد.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.Center)
+                    Text("وضعیت داده‌های این بخش", color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text(if (screen == "precedents") "رکوردهای موجود در فهرست آراء نمایش داده می‌شوند؛ این مجموعه هنوز جامع نیست و متن‌ها نیازمند تطبیق با منبع رسمی‌اند." else "برای این بخش هنوز مجموعه‌داده کامل و قابل استناد در مخزن ثبت نشده است؛ تا زمان ورود منبع معتبر، محتوای ساختگی نمایش داده نمی‌شود.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.Center)
                 }
             }
         }
     }
 }
 
+
+@Composable
+private fun ModuleSectionScreen(module: String, section: String, onBack: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val isPrecedents = module == "precedents"
+    val records = remember { if (isPrecedents) readUnityPrecedents(context) else emptyList() }
+    var query by remember { mutableStateOf("") }
+    val prefs = remember { context.getSharedPreferences("vidad_precedent_saves", android.content.Context.MODE_PRIVATE) }
+    var savedNumbers by remember { mutableStateOf(prefs.getStringSet("numbers", emptySet()).orEmpty().toSet()) }
+    val showSaved = section == "آرای نشان‌شده"
+    val filtered = records.filter { record ->
+        (!showSaved || record.number.toString() in savedNumbers) &&
+            (query.isBlank() || record.number.toString().contains(query.trim()) ||
+                record.subject.contains(query.trim(), true) || record.text.contains(query.trim(), true))
+    }
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().background(ForestDark).padding(horizontal = 10.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowForward, "بازگشت", tint = Color.White) }
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                Text(section, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(if (isPrecedents) "آراء وحدت رویه دیوان عالی کشور" else "ویداد | جزئیات بخش", color = Color.White.copy(alpha = .72f), fontSize = 11.sp)
+            }
+            Icon(Icons.Default.FolderOpen, null, tint = Gold, modifier = Modifier.padding(horizontal = 12.dp).size(24.dp))
+        }
+        if (isPrecedents) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                item { SearchBox(query, { query = it }) }
+                item {
+                    Text("در این نسخه " + records.size + " رأی ثبت شده است. وضعیت هر رکورد کنار متن مشخص شده؛ نسخه ثانویه را با متن رسمی اشتباه نگیر.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth())
+                }
+                if (filtered.isEmpty()) item { EmptyState() }
+                items(filtered) { record ->
+                    Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconButton(onClick = {
+                                    val key = record.number.toString()
+                                    savedNumbers = if (key in savedNumbers) savedNumbers - key else savedNumbers + key
+                                    prefs.edit().putStringSet("numbers", savedNumbers).apply()
+                                }) {
+                                    Icon(if (record.number.toString() in savedNumbers) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, "نشان‌کردن رأی", tint = MaterialTheme.colorScheme.primary)
+                                }
+                                Spacer(Modifier.weight(1f))
+                                Column(horizontalAlignment = Alignment.End) {
+                                    Text("رأی وحدت رویه شماره " + record.number, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                                    Text(record.date + "  •  " + record.subject, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                            Text(record.text, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, lineHeight = 24.sp, textAlign = TextAlign.Justify, modifier = Modifier.fillMaxWidth())
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(if (record.verificationStatus == "verified_official_text") "متن رسمی تطبیق‌شده" else "کپی ثانویه؛ تأیید رسمی نشده", color = if (record.verificationStatus == "verified_official_text") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Spacer(Modifier.weight(1f))
+                                TextButton(onClick = {
+                                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(record.sourceUrl))) }
+                                        .onFailure { Toast.makeText(context, "بازکردن منبع ممکن نشد", Toast.LENGTH_SHORT).show() }
+                                }) { Text("مشاهده منبع") }
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
+            Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Icon(Icons.Default.Inventory2, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(48.dp))
+                Spacer(Modifier.height(14.dp))
+                Text(section, color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(8.dp))
+                Text("برای این زیر‌بخش هنوز داده کامل و مستند در برنامه وجود ندارد. این مسیر اکنون باز و قابل دسترسی است، اما برای جلوگیری از نمایش اطلاعات نادرست، محتوای حدسی درج نشده است.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, lineHeight = 21.sp, textAlign = TextAlign.Center)
+            }
+        }
+    }
+}
+
+@Composable
+private fun StartupSplash() {
+    Column(
+        Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF142515), Forest, Color(0xFF557A39)))).padding(28.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Box(Modifier.size(150.dp).background(Color.White.copy(alpha = .10f), RoundedCornerShape(42.dp)), contentAlignment = Alignment.Center) {
+            Image(painter = painterResource(id = R.drawable.vidad_app_icon), contentDescription = "نشان قانون با ویداد", modifier = Modifier.size(124.dp))
+        }
+        Spacer(Modifier.height(25.dp))
+        Text("قانون با ویداد", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
+        Spacer(Modifier.height(7.dp))
+        Text("پایگاه تخصصی حقوق عمومی ایران", color = Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(30.dp))
+        CircularProgressIndicator(color = Gold, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
+    }
+}
 
 @Composable
 private fun LegalFiguresCategoriesScreen(onSelect: (String) -> Unit) {
@@ -1318,6 +1438,25 @@ private fun LawDetail(law: Law, isSaved: Boolean, onBack: () -> Unit, onSave: ()
                         textAlign = TextAlign.Justify,
                         modifier = Modifier.fillMaxWidth()
                     )
+                }
+            }
+            if (displayFullText.isBlank() && !law.sourceUrl.isNullOrBlank()) {
+                item {
+                    OutlinedButton(
+                        onClick = {
+                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(law.sourceUrl))) }
+                                .onFailure { Toast.makeText(context, "بازکردن منبع ممکن نشد", Toast.LENGTH_SHORT).show() }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp)
+                    ) {
+                        Icon(Icons.Default.OpenInNew, null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("مشاهده متن در منبع رسمی")
+                    }
+                    if (!law.sourceNote.isNullOrBlank()) {
+                        Text(law.sourceNote.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 19.sp, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth())
+                    }
                 }
             }
             if (law.relatedRulings.isNotEmpty()) {
