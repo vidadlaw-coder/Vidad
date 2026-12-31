@@ -126,7 +126,7 @@ private fun readStructuredLawSections(context: android.content.Context, assetPat
             val articles = buildList {
                 for (j in 0 until rows.length()) {
                     val row = rows.getJSONObject(j)
-                    add(StructuredLawArticle(row.getString("number"), row.getString("text")))
+                    add(StructuredLawArticle(row.get("number").toString(), row.getString("text")))
                 }
             }
             add(StructuredLawSection(section.getString("title"), articles))
