@@ -35,7 +35,7 @@ class CrashReportActivity : Activity() {
             text = details
             textSize = 11f
             setTextColor(android.graphics.Color.BLACK)
-            textIsSelectable = true
+            setTextIsSelectable(true)
             setPadding(12, 12, 12, 12)
             setBackgroundColor(android.graphics.Color.WHITE)
         }
