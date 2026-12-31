@@ -94,6 +94,21 @@ private val VidadTypography = Typography().let { t ->
     )
 }
 
+private fun parseLocalizedLong(value: String): Long? {
+    val normalized = buildString {
+        value.forEach { ch ->
+            append(
+                when (ch) {
+                    in '۰'..'۹' -> ('0'.code + (ch.code - '۰'.code)).toChar()
+                    in '٠'..'٩' -> ('0'.code + (ch.code - '٠'.code)).toChar()
+                    else -> ch
+                }
+            )
+        }
+    }
+    return normalized.toLongOrNull()
+}
+
 private data class Law(val title: String, val category: String, val description: String, val tag: String, val sourceUrl: String? = null, val sourceLabel: String? = null, val sourceNote: String? = null, val fullText: String = "", val relatedRulings: List<Pair<String, String>> = emptyList())
 private data class LawCategory(val title: String, val subtitle: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
 
@@ -952,8 +967,8 @@ private fun ModuleSectionScreen(module: String, section: String, onBack: () -> U
                 OutlinedTextField(value = coinCount, onValueChange = { coinCount = it.filter { character -> character.isDigit() }; computedAmount = null }, modifier = Modifier.fillMaxWidth(), label = { Text("تعداد سکه") }, singleLine = true)
                 OutlinedTextField(value = coinPrice, onValueChange = { coinPrice = it.filter(Char::isDigit); computedAmount = null }, modifier = Modifier.fillMaxWidth(), label = { Text("قیمت هر سکه به تومان") }, singleLine = true)
                 Button(onClick = {
-                    val count = coinCount.toLongOrNull()
-                    val price = coinPrice.toLongOrNull()
+                    val count = parseLocalizedLong(coinCount)
+                    val price = parseLocalizedLong(coinPrice)
                     computedAmount = if (count != null && price != null && count >= 0 && price >= 0 && (count == 0L || price <= Long.MAX_VALUE / count)) count * price else null
                 }, modifier = Modifier.fillMaxWidth()) { Text("محاسبه") }
                 if (coinCount.isNotBlank() && coinPrice.isNotBlank() && computedAmount == null) {
