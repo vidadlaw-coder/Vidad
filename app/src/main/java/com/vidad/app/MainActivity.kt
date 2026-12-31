@@ -74,15 +74,27 @@ private fun readConstitutionText(context: android.content.Context): String = run
 }.getOrDefault("")
 
 private fun readLawTexts(context: android.content.Context): Map<String, String> = runCatching {
-    val raw = context.assets.open("laws/texts.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
-    val root = org.json.JSONObject(raw)
-    val texts = root.optJSONObject("texts") ?: org.json.JSONObject()
+    val assetFiles = listOf(
+        "laws/texts.json",
+        "laws/imported-core-laws-1.json",
+        "laws/imported-core-laws-2.json"
+    )
     buildMap {
-        val keys = texts.keys()
-        while (keys.hasNext()) {
-            val title = keys.next()
-            val body = texts.optString(title).trim()
-            if (body.isNotEmpty()) put(title, body)
+        for (assetPath in assetFiles) {
+            val root = runCatching {
+                val raw = context.assets.open(assetPath).bufferedReader(Charsets.UTF_8).use { it.readText() }
+                org.json.JSONObject(raw)
+            }.getOrNull() ?: continue
+            val texts = root.optJSONObject("texts") ?: continue
+            val keys = texts.keys()
+            while (keys.hasNext()) {
+                val title = keys.next()
+                val body = texts.optString(title).trim()
+                if (body.isNotEmpty()) {
+                    val existing = get(title).orEmpty()
+                    if (body.length > existing.length) put(title, body)
+                }
+            }
         }
     }
 }.getOrDefault(emptyMap())
