@@ -32,6 +32,12 @@ class SplashActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val previousCrash = getSharedPreferences("vidad_crash_report", MODE_PRIVATE).getString("last_crash", null)
+        if (!previousCrash.isNullOrBlank()) {
+            startActivity(Intent(this, CrashReportActivity::class.java))
+            finish()
+            return
+        }
         window.statusBarColor = Color.rgb(32, 57, 22)
         window.navigationBarColor = Color.rgb(32, 57, 22)
         window.decorView.systemUiVisibility = 0
