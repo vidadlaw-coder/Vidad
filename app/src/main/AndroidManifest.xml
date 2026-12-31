@@ -1,6 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <application
+        android:name=".VidadApplication"
         android:allowBackup="true"
         android:icon="@drawable/law_app_icon"
         android:roundIcon="@drawable/law_app_icon"
@@ -11,6 +12,7 @@
             android:name=".MainActivity"
             android:exported="false"
             android:theme="@style/Theme.Vidad.Starting" />
+        <activity android:name=".CrashReportActivity" android:exported="false" />
         <activity
             android:name=".SplashActivity"
             android:exported="true"
