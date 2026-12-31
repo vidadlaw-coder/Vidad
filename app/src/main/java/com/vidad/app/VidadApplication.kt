@@ -12,7 +12,7 @@ class VidadApplication : Application() {
                 getSharedPreferences("vidad_crash_report", MODE_PRIVATE).edit()
                     .putString("last_crash", Log.getStackTraceString(error).take(24000))
                     .putLong("crash_time", System.currentTimeMillis())
-                    .apply()
+                    .commit()
             } catch (_: Throwable) { }
             previous?.uncaughtException(thread, error)
         }
