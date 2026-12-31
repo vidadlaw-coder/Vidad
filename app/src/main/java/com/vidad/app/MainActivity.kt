@@ -109,7 +109,7 @@ private fun parseLocalizedLong(value: String): Long? {
     return normalized.toLongOrNull()
 }
 
-private data class Law(val title: String, val category: String, val description: String, val tag: String, val sourceUrl: String? = null, val sourceLabel: String? = null, val sourceNote: String? = null, val fullText: String = "", val relatedRulings: List<Pair<String, String>> = emptyList())
+private data class Law(val title: String, val category: String, val description: String, val tag: String, val sourceUrl: String? = null, val sourceLabel: String? = null, val sourceNote: String? = null, val fullText: String = "", val relatedRulings: List<Pair<String, String>> = emptyList(), val assetPath: String? = null, val unitLabel: String = "ماده")
 private data class LawCategory(val title: String, val subtitle: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
 
 private fun readConstitutionText(context: android.content.Context): String = runCatching {
@@ -121,6 +121,31 @@ private fun readConstitutionText(context: android.content.Context): String = run
         }
 }.getOrDefault("")
 
+private data class StructuredLawArticle(val number: String, val text: String)
+private data class StructuredLawSection(val title: String, val articles: List<StructuredLawArticle>)
+
+private fun persianDigits(value: Int): String = persianDigits(value.toString())
+private fun persianDigits(value: String): String = value.map { ch ->
+    if (ch in '0'..'9') ('۰'.code + (ch.code - '0'.code)).toChar() else ch
+}.joinToString("")
+
+private fun readStructuredLawSections(context: android.content.Context, assetPath: String): List<StructuredLawSection> = runCatching {
+    val root = org.json.JSONObject(context.assets.open(assetPath).bufferedReader(Charsets.UTF_8).use { it.readText() })
+    val sections = root.getJSONArray("sections")
+    buildList {
+        for (i in 0 until sections.length()) {
+            val section = sections.getJSONObject(i)
+            val rows = section.getJSONArray("articles")
+            val articles = buildList {
+                for (j in 0 until rows.length()) {
+                    val row = rows.getJSONObject(j)
+                    add(StructuredLawArticle(row.get("number").toString(), row.getString("text")))
+                }
+            }
+            add(StructuredLawSection(section.getString("title"), articles))
+        }
+    }
+}.getOrDefault(emptyList())
 private data class UnityPrecedent(
     val number: Int,
     val date: String,
@@ -203,7 +228,7 @@ private val laws: List<Law> = listOf(
  Law("قانون بیمه همگانی خدمات درمانی کشور","بیمه و تأمین اجتماعی","چارچوب پوشش همگانی خدمات درمانی","مصوب ۱۳۷۳"),
  Law("قانون ساختار نظام جامع رفاه و تأمین اجتماعی","بیمه و تأمین اجتماعی","ساختار نظام رفاه و تأمین اجتماعی","مصوب ۱۳۸۳"),
  Law("قانون بیمه محصولات کشاورزی","بیمه و تأمین اجتماعی","پوشش بیمه‌ای محصولات و فعالیت‌های کشاورزی","مصوب ۱۳۶۲"),
- Law("قانون مدنی","حقوق مدنی و خانواده","اشخاص، اموال، قراردادها، خانواده و ادله اثبات؛ مشتمل بر ۱۳۳۹ ماده","مصوب ۱۳۰۷ تا ۱۳۱۴", sourceUrl = "https://lawlex.ir/laws/madani", sourceLabel = "لالکس؛ با انتساب متن به مرکز پژوهش‌های مجلس", sourceNote = "متن ساختاریافته قانون مدنی؛ تاریخ تصویب بخش‌های مختلف متفاوت است و اصلاحات بعدی باید جداگانه بررسی شوند."),
+ Law("قانون مدنی","حقوق مدنی و خانواده","اشخاص، اموال، قراردادها، خانواده و ادله اثبات؛ مشتمل بر ۱۳۳۵ ماده در ۲۰ بخش","مصوب ۱۳۰۷ تا ۱۳۱۴؛ با اصلاحات بعدی", sourceUrl = "https://qavanin.ir/Law/PrintText/?IDS=12021850837713548188&font=", sourceLabel = "سامانه ملی قوانین و مقررات کشور", sourceNote = "مجموعه ۱۳۳۵ ماده در ۲۰ بخش از مخزن داده‌های بات ویداد وارد شده و شماره مواد، تکرار و خالی‌بودن متن‌ها کنترل شده است؛ مقابله نهایی ماده‌به‌ماده با متن رسمی تنقیح‌شده هنوز کامل نشده است.", assetPath = "laws/civil-code.json"),
  Law("قانون مسئولیت مدنی","حقوق مدنی و خانواده","مسئولیت جبران خسارات مادی و معنوی","مصوب ۱۳۳۹"),
  Law("قانون روابط موجر و مستأجر","حقوق مدنی و خانواده","قواعد روابط استیجاری","مصوب ۱۳۷۶"),
  Law("قانون حمایت خانواده","حقوق مدنی و خانواده","دادگاه خانواده و دعاوی و امور خانوادگی","مصوب ۱۳۹۱"),
@@ -1454,8 +1479,9 @@ private fun BankScreen(
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val constitutionText = remember { readConstitutionText(context) }
+    val civilCodeSearchText = remember { readStructuredLawSections(context, "laws/civil-code.json").joinToString(" ") { section -> section.articles.joinToString(" ") { it.text } } }
     val visible: List<Law> = laws.filter {
-        val searchableText = if (it.title == "قانون اساسی جمهوری اسلامی ایران") constitutionText else it.fullText
+        val searchableText = when (it.title) { "قانون اساسی جمهوری اسلامی ایران" -> constitutionText; "قانون مدنی" -> civilCodeSearchText; else -> it.fullText }
         (!showSavedOnly || it.title in saved) &&
             (category == null || it.category == category) &&
             (query.isBlank() || it.title.contains(query.trim(), true) ||
