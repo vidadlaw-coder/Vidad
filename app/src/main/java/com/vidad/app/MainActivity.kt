@@ -405,7 +405,7 @@ fun VidadApp() {
                                     onWebsites = { screen = "websites" }
                                 )
                                 screen == "websites" -> WebsiteDirectoryScreen()
-                                screen == "profile" -> ProfileScreen(onNavigate = { screen = if (it == "account") "profile" else it })
+                                screen == "profile" -> ProfileScreen(onNavigate = { screen = it })
                                 screen in setOf("account", "faq", "feedback", "contact", "about") -> ProfileUtilityScreen(screen = screen, onBack = { screen = "profile" })
                                 screen == "recent" -> RecentLawsScreen(titles = recentTitles, onBack = { screen = "profile" }, onOpen = { title -> selectedLaw = laws.firstOrNull { it.title == title } })
                                 screen == "module_section" -> ModuleSectionScreen(module = activeModule, section = activeModuleSection, onBack = { screen = activeModule })
