@@ -1479,7 +1479,7 @@ private fun BankScreen(
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val constitutionText = remember { readConstitutionText(context) }
-    val civilCodeSearchText = remember { readStructuredLawSections(context, "laws/civil-code.json").joinToString(" ") { section -> section.articles.joinToString(" ") { it.text } } }
+    val civilCodeSearchText = remember { readStructuredLawSections(context, "laws/civil-code.json").joinToString(" ") { section -> section.articles.joinToString(" ") { article -> "ماده " + article.number + " " + article.text } } }
     val visible: List<Law> = laws.filter {
         val searchableText = when (it.title) { "قانون اساسی جمهوری اسلامی ایران" -> constitutionText; "قانون مدنی" -> civilCodeSearchText; else -> it.fullText }
         (!showSavedOnly || it.title in saved) &&
