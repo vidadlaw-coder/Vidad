@@ -18,9 +18,5 @@
             </intent-filter>
         </activity>
         <activity android:name=".CrashReportActivity" android:exported="false" />
-        <activity
-            android:name=".SplashActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Vidad.Starting" />
     </application>
 </manifest>
