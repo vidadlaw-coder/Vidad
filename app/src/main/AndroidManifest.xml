@@ -10,11 +10,6 @@
         android:theme="@style/Theme.Vidad.Starting">
         <activity
             android:name=".MainActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Vidad.Starting" />
-        <activity android:name=".CrashReportActivity" android:exported="false" />
-        <activity
-            android:name=".SplashActivity"
             android:exported="true"
             android:theme="@style/Theme.Vidad.Starting">
             <intent-filter>
@@ -22,5 +17,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".CrashReportActivity" android:exported="false" />
+        <activity
+            android:name=".SplashActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Vidad.Starting" />
     </application>
 </manifest>
