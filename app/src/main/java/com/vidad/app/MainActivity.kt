@@ -885,7 +885,7 @@ private fun HomeScreen(
     )
     Column(Modifier.fillMaxSize()) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 9.dp),
+            Modifier.fillMaxWidth().padding(start = 13.dp, end = 13.dp, top = 5.dp, bottom = 2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onToggleTheme) {
@@ -902,19 +902,9 @@ private fun HomeScreen(
                         if (isDark) Icons.Default.LightMode else Icons.Default.DarkMode,
                         contentDescription = if (isDark) "حالت روز" else "حالت شب",
                         tint = if (isDark) Color(0xFFE8C75A) else Color(0xFF365D28),
-                        modifier = Modifier.size(30.dp)
+                        modifier = Modifier.size(25.dp)
                     )
                 }
-            }
-            Spacer(Modifier.weight(1f))
-            Spacer(Modifier.weight(1f))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                Text("ویداد", color = MaterialTheme.colorScheme.onSurface, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                Image(
-                    painter = painterResource(id = R.drawable.vidad_app_icon),
-                    contentDescription = "نشان ویداد",
-                    modifier = Modifier.size(46.dp)
-                )
             }
             Spacer(Modifier.weight(1f))
         }
@@ -924,29 +914,70 @@ private fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(13.dp)
         ) {
             item {
-                Row(
-                    modifier = Modifier.fillMaxWidth()
-                        .background(
-                            Brush.linearGradient(listOf(ForestDark, Forest, Color(0xFF355B25))),
-                            RoundedCornerShape(24.dp)
-                        )
-                        .padding(horizontal = 17.dp, vertical = 17.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(174.dp)
+                        .shadow(13.dp, RoundedCornerShape(25.dp), clip = false)
+                        .clip(RoundedCornerShape(25.dp))
                 ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.vidad_app_icon),
-                        contentDescription = "نشان رسمی ویداد",
-                        modifier = Modifier.size(92.dp)
+                    AsyncImage(
+                        model = "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1200&q=80",
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 0.19f },
+                        contentScale = androidx.compose.ui.layout.ContentScale.Crop
                     )
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        horizontalAlignment = Alignment.End,
-                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    Box(
+                        Modifier.fillMaxSize().background(
+                            Brush.linearGradient(
+                                listOf(
+                                    Color(0xFF152A1B).copy(alpha = if (darkMode) .82f else .76f),
+                                    Color(0xFF31583A).copy(alpha = if (darkMode) .76f else .66f),
+                                    Color(0xFF6C7954).copy(alpha = .48f)
+                                )
+                            )
+                        )
+                    )
+                    Box(
+                        Modifier.fillMaxSize()
+                            .background(Color.White.copy(alpha = if (darkMode) .075f else .105f), RoundedCornerShape(25.dp))
+                            .then(Modifier)
                     ) {
-                        Text("ویداد", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("پایگاه تخصصی حقوق عمومی ایران", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
-                        Text("دانش حقوقی، فراتر از متن قانون", color = Color.White.copy(alpha = .84f), fontSize = 11.sp, textAlign = TextAlign.End)
+                        Box(
+                            Modifier.fillMaxSize().padding(1.dp)
+                                .background(
+                                    Brush.linearGradient(
+                                        listOf(Color.White.copy(alpha = .13f), Color.White.copy(alpha = .025f))
+                                    ),
+                                    RoundedCornerShape(24.dp)
+                                )
+                        )
+                        Column(
+                            Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 20.dp),
+                            horizontalAlignment = Alignment.End,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Text(
+                                "دانش حقوقی، دسترسی روشن",
+                                color = Color.White,
+                                fontSize = 21.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                textAlign = TextAlign.End
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                "مرجع یکپارچه مطالعه، پژوهش و دسترسی به منابع حقوقی",
+                                color = Color.White.copy(alpha = .86f),
+                                fontSize = 11.sp,
+                                lineHeight = 18.sp,
+                                textAlign = TextAlign.End
+                            )
+                            Spacer(Modifier.height(15.dp))
+                            Box(
+                                Modifier.width(42.dp).height(2.dp)
+                                    .background(Gold.copy(alpha = .9f), RoundedCornerShape(2.dp))
+                            )
+                        }
                     }
                 }
             }
